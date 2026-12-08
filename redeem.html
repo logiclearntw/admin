@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#0b76d1">
+    <title>兌換代碼管理｜樂知學 管理中心</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .filter-pills {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill-btn {
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            padding: 4px 10px;
+            border-radius: 7px;
+            font-size: 11.5px;
+            font-weight: 750;
+            transition: all var(--transition-fast);
+        }
+
+        .filter-pill-btn.active {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #fff;
+        }
+
+        .code-input-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-input-row .form-control {
+            flex: 1;
+            font-family: monospace;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .lesson-picker-box {
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            background: #f8fafc;
+            overflow: hidden;
+        }
+
+        .lesson-picker-head {
+            padding: 12px 14px;
+            background: #fff;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .lesson-picker-filters {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .lesson-picker-filters .form-select,
+        .lesson-picker-filters .form-control {
+            padding: 7px 10px;
+            font-size: 13px;
+        }
+
+        .lesson-picker-list {
+            max-height: 310px;
+            overflow-y: auto;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .pick-lesson-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background: #fff;
+            cursor: pointer;
+            text-align: left;
+            transition: all var(--transition-fast);
+            user-select: none;
+        }
+
+        .pick-lesson-card:hover {
+            border-color: var(--color-primary);
+            background: #fafcff;
+        }
+
+        .pick-lesson-card.selected {
+            border-color: var(--color-primary);
+            background: var(--color-primary-light);
+        }
+
+        .pick-lesson-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .pick-lesson-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--color-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pick-lesson-meta {
+            font-size: 11px;
+            font-weight: 650;
+            color: var(--color-text-muted);
+        }
+
+        .pick-check-box {
+            width: 18px;
+            height: 18px;
+            border-radius: 5px;
+            border: 2px solid #cbd5e1;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all var(--transition-fast);
+        }
+
+        .pick-lesson-card.selected .pick-check-box {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #fff;
+        }
+
+        .pick-check-box svg {
+            width: 11px !important;
+            height: 11px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 3px;
+            opacity: 0;
+        }
+
+        .pick-lesson-card.selected .pick-check-box svg {
+            opacity: 1;
+        }
+
+        .selected-summary-bar {
+            padding: 10px 14px;
+            background: #fff;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+        }
+
+        .draft-status-pill {
+            display: none;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #b45309;
+            background: var(--color-warning-light);
+            border: 1px solid #fde68a;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+        .draft-status-pill.show { display: inline-flex; }
+
+        @media (max-width: 720px) {
+            .lesson-picker-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="auth-checking" data-page="redeem">
+
+    <header class="admin-header" data-subtitle="兌換代碼管理"></header>
+
+    <main class="admin-main">
+        <section class="dna-hero-card">
+            <div class="hero-content">
+                <span class="hero-pill">課程解鎖序號系統</span>
+                <h1 class="hero-title">兌換代碼管理中心</h1>
+                <p class="hero-desc">建立專屬課程兌換代碼，自由綁定英文或國文課次，學員於下載中心輸入即可解鎖取得。</p>
+            </div>
+            <div class="hero-actions">
+                <button type="button" class="btn btn-primary" onclick="startNewRedeem()">
+                    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>建立兌換代碼</span>
+                </button>
+            </div>
+        </section>
+
+        <div class="split-workspace">
+            <!-- 左側代碼清單 -->
+            <aside class="sidebar-list-card">
+                <div class="sidebar-list-head">
+                    <input type="text" id="redeem-search" class="form-control" placeholder="搜尋序號或方案名稱..." oninput="renderSidebar()">
+                    <div class="filter-pills">
+                        <button type="button" class="filter-pill-btn active" onclick="setSubjectFilter('all', this)">全部</button>
+                        <button type="button" class="filter-pill-btn" onclick="setSubjectFilter('english', this)">英文</button>
+                        <button type="button" class="filter-pill-btn" onclick="setSubjectFilter('chinese', this)">國文</button>
+                    </div>
+                </div>
+                <div class="sidebar-list-body" id="redeem-list-body">
+                    <div style="padding: 32px 12px; text-align: center; color: var(--color-text-muted); font-size: 13px; font-weight: 700;">載入代碼中...</div>
+                </div>
+            </aside>
+
+            <!-- 右側編輯區 -->
+            <section class="panel-card">
+                <div class="panel-heading">
+                    <h2>
+                        <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3L15.5 7.5z"></path></svg>
+                        <span id="editor-heading-text">建立兌換代碼</span>
+                        <span class="draft-status-pill" id="draft-status-pill">已自動暫存</span>
+                    </h2>
+
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-discard-redeem" disabled onclick="discardChanges()">
+                            <span>取消修改</span>
+                        </button>
+                        <button type="button" class="btn btn-danger-outline btn-sm" id="btn-delete-redeem" style="display:none;" onclick="confirmDeleteRedeem()">
+                            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                            <span>刪除</span>
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-save-redeem" onclick="saveRedeemCode()">
+                            <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                            <span>一鍵儲存</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="inp-code">兌換序號 (Code)</label>
+                        <div class="code-input-row">
+                            <input type="text" id="inp-code" class="form-control" placeholder="例如：LOGIC2026" oninput="handleFieldChange('code', this.value.toUpperCase())">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="generateRandomCode()">隨機產生</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="copyCurrentCode()" title="複製代碼">複製</button>
+                        </div>
+                        <span class="form-hint">不分大小寫匹配，儲存時將統一轉為大寫</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="inp-name">方案名稱</label>
+                        <input type="text" id="inp-name" class="form-control" placeholder="例如：高一第一次段考衝刺包" oninput="handleFieldChange('name', this.value)">
+                    </div>
+                </div>
+
+                <div class="form-grid-2" style="margin-bottom: 18px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" for="inp-subject">適用學科</label>
+                        <select id="inp-subject" class="form-select" onchange="handleSubjectChange(this.value)">
+                            <option value="english">英文科 (english)</option>
+                            <option value="chinese">國文科 (chinese)</option>
+                        </select>
+                    </div>
+
+                    <div class="switch-row">
+                        <div>
+                            <div style="font-size: 13.5px; font-weight: 800;">啟用此兌換代碼</div>
+                            <div class="form-hint">停用後學員將無法再使用此代碼兌換</div>
+                        </div>
+                        <label class="switch-ui">
+                            <input type="checkbox" id="inp-active" checked onchange="handleFieldChange('is_active', this.checked)">
+                            <span class="switch-track"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 目標課程選擇器 -->
+                <div class="form-group">
+                    <label class="form-label">綁定解鎖課程 (可複選)</label>
+                    <div class="lesson-picker-box">
+                        <div class="lesson-picker-head">
+                            <div class="lesson-picker-filters">
+                                <select id="picker-source" class="form-select" onchange="renderLessonPicker()">
+                                    <option value="all">全部版本</option>
+                                </select>
+                                <input type="text" id="picker-search" class="form-control" placeholder="搜尋課次..." oninput="renderLessonPicker()">
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" class="btn btn-outline btn-sm" onclick="selectAllFilteredLessons()">全選顯示項</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="clearSelectedLessons()">清除全選</button>
+                            </div>
+                        </div>
+
+                        <div class="lesson-picker-list" id="lesson-picker-list"></div>
+
+                        <div class="selected-summary-bar">
+                            <span id="selected-lessons-summary">目前已綁定 0 門課程</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/admin-core.js"></script>
+    <script>
+        const state = {
+            redeems: [],
+            enSources: [],
+            enLessons: [],
+            cnSources: [],
+            cnLessons: [],
+
+            activeCode: null,
+            subjectFilter: 'all',
+            isDirty: false,
+            draft: createEmptyDraft()
+        };
+
+        const ICON_CHECK = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+        function createEmptyDraft() {
+            return {
+                code: '',
+                name: '',
+                subject: 'english',
+                is_active: true,
+                target_lesson_ids: []
+            };
+        }
+
+        function getCurrentDraftKey() {
+            return state.activeCode ? `redeem_${state.activeCode}` : 'redeem_new';
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            try {
+                await AdminCore.ready();
+                await loadAllData();
+
+                if (state.redeems.length > 0) {
+                    selectRedeem(state.redeems[0].code);
+                } else {
+                    startNewRedeem();
+                }
+            } catch (err) {
+                console.error("初始化兌換代碼管理失敗:", err);
+            }
+        }
+
+        async function loadAllData() {
+            const { supabase } = await AdminCore.verifyWriteAccess();
+            const [redRes, enSrcRes, enLesRes, cnSrcRes, cnLesRes] = await Promise.all([
+                supabase.from('redeem_codes').select('*').order('created_at', { ascending: false }),
+                supabase.from('english_sources').select('id, name').order('name', { ascending: true }),
+                supabase.from('english_lessons').select('id, code, source_id, unit_name, title, is_published').order('unit_name', { ascending: true }),
+                supabase.from('chinese_sources').select('id, name').order('name', { ascending: true }),
+                supabase.from('chinese_lessons').select('id, code, source_id, unit_name, title, is_published').order('unit_name', { ascending: true })
+            ]);
+
+            if (redRes.error) throw redRes.error;
+
+            state.redeems = redRes.data || [];
+            state.enSources = enSrcRes.data || [];
+            state.enLessons = sortLessons(enLesRes.data || []);
+            state.cnSources = cnSrcRes.data || [];
+            state.cnLessons = sortLessons(cnLesRes.data || []);
+
+            renderSidebar();
+        }
+
+        function sortLessons(list) {
+            return list.sort((a, b) =>
+                (a.unit_name || '').localeCompare(b.unit_name || '', undefined, { numeric: true })
+            );
+        }
+
+        function setSubjectFilter(subj, btn) {
+            state.subjectFilter = subj;
+            document.querySelectorAll('.filter-pill-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderSidebar();
+        }
+
+        function renderSidebar() {
+            const box = document.getElementById('redeem-list-body');
+            const query = (document.getElementById('redeem-search').value || '').trim().toLowerCase();
+
+            const filtered = state.redeems.filter(r => {
+                if (state.subjectFilter !== 'all' && r.subject !== state.subjectFilter) return false;
+                if (query) {
+                    const text = `${r.code} ${r.name}`.toLowerCase();
+                    if (!text.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                box.innerHTML = `<div style="padding: 32px 12px; text-align: center; color: var(--color-text-muted); font-size: 13px; font-weight: 700;">無符合的兌換代碼</div>`;
+                return;
+            }
+
+            box.innerHTML = filtered.map(r => {
+                const isActive = r.code === state.activeCode;
+                const isEn = r.subject === 'english';
+                const count = Array.isArray(r.target_lesson_ids) ? r.target_lesson_ids.length : 0;
+                const hasDraft = AdminDraft.has(`redeem_${r.code}`);
+
+                return `
+                    <div class="sidebar-item ${isActive ? 'active' : ''}" onclick="selectRedeem('${AdminCore.escapeHtml(r.code)}')">
+                        <div class="sidebar-item-title" style="font-family:monospace;">${AdminCore.escapeHtml(r.code)} · ${AdminCore.escapeHtml(r.name)}</div>
+                        <div class="sidebar-item-meta">
+                            <span>${isEn ? '英文' : '國文'} · 綁定 ${count} 課</span>
+                            <div style="display:flex; gap:4px;">
+                                ${hasDraft ? '<span class="badge badge-warning">有暫存</span>' : ''}
+                                <span class="badge ${r.is_active ? 'badge-success' : 'badge-muted'}">${r.is_active ? '啟用中' : '已停用'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setDraftUIState(dirty, savedAt = null) {
+            state.isDirty = dirty;
+            const pill = document.getElementById('draft-status-pill');
+            const discardBtn = document.getElementById('btn-discard-redeem');
+
+            discardBtn.disabled = !dirty;
+            if (dirty) {
+                const timeText = savedAt ? ` (${AdminDraft.formatTime(savedAt)})` : '';
+                pill.textContent = `已自動暫存${timeText}`;
+                pill.classList.add('show');
+            } else {
+                pill.classList.remove('show');
+            }
+        }
+
+        function saveDraftSnapshot() {
+            const key = getCurrentDraftKey();
+            const record = AdminDraft.save(key, state.draft);
+            setDraftUIState(true, record ? record.savedAt : Date.now());
+            renderSidebar();
+        }
+
+        function selectRedeem(code) {
+            const item = state.redeems.find(r => r.code === code);
+            if (!item) return;
+
+            state.activeCode = code;
+            document.getElementById('editor-heading-text').textContent = `編輯代碼：${code}`;
+            document.getElementById('btn-delete-redeem').style.display = 'inline-flex';
+
+            const savedDraft = AdminDraft.load(getCurrentDraftKey());
+            if (savedDraft && savedDraft.data) {
+                state.draft = JSON.parse(JSON.stringify(savedDraft.data));
+                applyDraftToEditor();
+                setDraftUIState(true, savedDraft.savedAt);
+                AdminToast.show(`已還原「${code}」的自動暫存草稿`, 'info');
+            } else {
+                state.draft = {
+                    code: item.code || '',
+                    name: item.name || '',
+                    subject: item.subject || 'english',
+                    is_active: item.is_active !== false,
+                    target_lesson_ids: Array.isArray(item.target_lesson_ids) ? [...item.target_lesson_ids] : []
+                };
+                applyDraftToEditor();
+                setDraftUIState(false);
+            }
+
+            renderSidebar();
+        }
+
+        function startNewRedeem() {
+            state.activeCode = null;
+            document.getElementById('editor-heading-text').textContent = '建立新兌換代碼';
+            document.getElementById('btn-delete-redeem').style.display = 'none';
+
+            const savedDraft = AdminDraft.load('redeem_new');
+            if (savedDraft && savedDraft.data) {
+                state.draft = JSON.parse(JSON.stringify(savedDraft.data));
+                applyDraftToEditor();
+                setDraftUIState(true, savedDraft.savedAt);
+                AdminToast.show('已還原未儲存的新建代碼草稿', 'info');
+            } else {
+                state.draft = createEmptyDraft();
+                applyDraftToEditor();
+                setDraftUIState(false);
+            }
+
+            renderSidebar();
+        }
+
+        function discardChanges() {
+            const key = getCurrentDraftKey();
+            AdminModal.show({
+                type: 'danger',
+                title: '取消修改並還原',
+                desc: '確定要放棄目前的編輯與本機自動暫存，並還原為資料庫中的原始內容嗎？',
+                confirmText: '確認還原',
+                onConfirm: () => {
+                    AdminDraft.clear(key);
+                    if (state.activeCode) {
+                        selectRedeem(state.activeCode);
+                    } else {
+                        state.draft = createEmptyDraft();
+                        applyDraftToEditor();
+                        setDraftUIState(false);
+                        renderSidebar();
+                    }
+                    AdminToast.show('已取消修改並還原內容', 'info');
+                }
+            });
+        }
+
+        function applyDraftToEditor() {
+            document.getElementById('inp-code').value = state.draft.code;
+            document.getElementById('inp-name').value = state.draft.name;
+            document.getElementById('inp-subject').value = state.draft.subject;
+            document.getElementById('inp-active').checked = state.draft.is_active;
+
+            populatePickerSources();
+            renderLessonPicker();
+        }
+
+        function handleFieldChange(field, value) {
+            state.draft[field] = value;
+            saveDraftSnapshot();
+        }
+
+        function handleSubjectChange(subj) {
+            state.draft.subject = subj;
+            state.draft.target_lesson_ids = [];
+            populatePickerSources();
+            renderLessonPicker();
+            saveDraftSnapshot();
+        }
+
+        function populatePickerSources() {
+            const sel = document.getElementById('picker-source');
+            sel.innerHTML = '<option value="all">全部版本</option>';
+            const sources = state.draft.subject === 'english' ? state.enSources : state.cnSources;
+            sources.forEach(s => sel.add(new Option(s.name, s.id)));
+        }
+
+        function getFilteredLessonsForPicker() {
+            const isEn = state.draft.subject === 'english';
+            const lessons = isEn ? state.enLessons : state.cnLessons;
+            const sources = isEn ? state.enSources : state.cnSources;
+            const srcMap = new Map(sources.map(s => [s.id, s.name]));
+
+            const srcFilter = document.getElementById('picker-source').value;
+            const query = (document.getElementById('picker-search').value || '').trim().toLowerCase();
+
+            return lessons
+                .filter(l => {
+                    if (srcFilter !== 'all' && l.source_id !== srcFilter) return false;
+                    if (query) {
+                        const txt = `${l.unit_name} ${l.title} ${srcMap.get(l.source_id) || ''}`.toLowerCase();
+                        if (!txt.includes(query)) return false;
+                    }
+                    return true;
+                })
+                .map(l => ({ ...l, sourceName: srcMap.get(l.source_id) || '未指定版本' }));
+        }
+
+        function renderLessonPicker() {
+            const container = document.getElementById('lesson-picker-list');
+            const list = getFilteredLessonsForPicker();
+            const selectedSet = new Set(state.draft.target_lesson_ids);
+
+            document.getElementById('selected-lessons-summary').textContent = `目前已綁定 ${selectedSet.size} 門課程`;
+
+            if (list.length === 0) {
+                container.innerHTML = `<div style="grid-column: 1 / -1; padding: 28px; text-align: center; color: var(--color-text-muted); font-size: 13px; font-weight: 700;">無符合的課程可選</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(l => {
+                const isSel = selectedSet.has(l.id);
+                return `
+                    <button type="button" class="pick-lesson-card ${isSel ? 'selected' : ''}" onclick="togglePickLesson('${l.id}')">
+                        <div class="pick-lesson-info">
+                            <span class="pick-lesson-title">${AdminCore.escapeHtml(l.unit_name)} · ${AdminCore.escapeHtml(l.title)}</span>
+                            <span class="pick-lesson-meta">${AdminCore.escapeHtml(l.sourceName)} ${!l.is_published ? '· 未發布' : ''}</span>
+                        </div>
+                        <span class="pick-check-box">${ICON_CHECK}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function togglePickLesson(lessonId) {
+            const idx = state.draft.target_lesson_ids.indexOf(lessonId);
+            if (idx >= 0) {
+                state.draft.target_lesson_ids.splice(idx, 1);
+            } else {
+                state.draft.target_lesson_ids.push(lessonId);
+            }
+            renderLessonPicker();
+            saveDraftSnapshot();
+        }
+
+        function selectAllFilteredLessons() {
+            const list = getFilteredLessonsForPicker();
+            const set = new Set(state.draft.target_lesson_ids);
+            list.forEach(l => set.add(l.id));
+            state.draft.target_lesson_ids = Array.from(set);
+            renderLessonPicker();
+            saveDraftSnapshot();
+        }
+
+        function clearSelectedLessons() {
+            state.draft.target_lesson_ids = [];
+            renderLessonPicker();
+            saveDraftSnapshot();
+        }
+
+        function generateRandomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 8; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('inp-code').value = code;
+            handleFieldChange('code', code);
+        }
+
+        async function copyCurrentCode() {
+            const code = (document.getElementById('inp-code').value || '').trim().toUpperCase();
+            if (!code) return;
+            try {
+                await navigator.clipboard.writeText(code);
+                AdminToast.show(`已複製序號：${code}`, 'success');
+            } catch (e) {
+                AdminToast.show('無法自動複製，請手動選取序號', 'info');
+            }
+        }
+
+        async function saveRedeemCode() {
+            const code = (document.getElementById('inp-code').value || '').trim().toUpperCase();
+            const name = (document.getElementById('inp-name').value || '').trim();
+            const subject = document.getElementById('inp-subject').value;
+            const isActive = document.getElementById('inp-active').checked;
+            const targetIds = Array.from(new Set(state.draft.target_lesson_ids));
+
+            if (!code || !name) {
+                AdminModal.show({
+                    title: '欄位未填寫完整',
+                    desc: '兌換序號與方案名稱皆為必填項目。',
+                    showCancel: false
+                });
+                return;
+            }
+
+            if (!/^[A-Z0-9_-]{3,40}$/.test(code)) {
+                AdminModal.show({
+                    title: '序號格式不符',
+                    desc: '兌換序號長度需為 3~40 碼，僅能包含英文字母、數字、底線與連字號。',
+                    showCancel: false
+                });
+                return;
+            }
+
+            if (targetIds.length === 0) {
+                AdminModal.show({
+                    title: '尚未綁定課程',
+                    desc: '請至少選擇一門要讓學員解鎖的課程。',
+                    showCancel: false
+                });
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-redeem');
+            btn.disabled = true;
+            btn.querySelector('span').textContent = '儲存中...';
+
+            try {
+                const { supabase } = await AdminCore.verifyWriteAccess();
+                const allLessons = subject === 'english' ? state.enLessons : state.cnLessons;
+                const codeMap = new Map(allLessons.map(l => [l.id, l.code]));
+                const targetCodes = targetIds.map(id => codeMap.get(id)).filter(Boolean);
+
+                const payload = {
+                    code,
+                    name,
+                    subject,
+                    is_active: isActive,
+                    target_lesson_ids: targetIds,
+                    target_lesson_codes: targetCodes
+                };
+
+                const oldDraftKey = getCurrentDraftKey();
+
+                if (state.activeCode) {
+                    if (code !== state.activeCode && state.redeems.some(r => r.code === code)) {
+                        throw new Error(`序號「${code}」已存在，請使用其他名稱。`);
+                    }
+                    const { error } = await supabase
+                        .from('redeem_codes')
+                        .update(payload)
+                        .eq('code', state.activeCode);
+                    if (error) throw error;
+                } else {
+                    if (state.redeems.some(r => r.code === code)) {
+                        throw new Error(`序號「${code}」已存在，請勿重複建立。`);
+                    }
+                    const { error } = await supabase
+                        .from('redeem_codes')
+                        .insert([payload]);
+                    if (error) throw error;
+                }
+
+                AdminDraft.clear(oldDraftKey);
+                AdminDraft.clear(`redeem_${code}`);
+                await loadAllData();
+                selectRedeem(code);
+                AdminToast.show('兌換代碼已一鍵儲存', 'success');
+
+            } catch (err) {
+                console.error("儲存兌換代碼失敗:", err);
+                AdminToast.show("儲存失敗：" + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.querySelector('span').textContent = '一鍵儲存';
+            }
+        }
+
+        function confirmDeleteRedeem() {
+            if (!state.activeCode) return;
+            const targetCode = state.activeCode;
+
+            AdminModal.show({
+                type: 'danger',
+                title: '刪除兌換代碼',
+                desc: `確定要永久刪除兌換代碼「<strong>${AdminCore.escapeHtml(targetCode)}</strong>」嗎？`,
+                confirmText: '確認刪除',
+                onConfirm: async () => {
+                    try {
+                        const { supabase } = await AdminCore.verifyWriteAccess();
+                        const { error } = await supabase
+                            .from('redeem_codes')
+                            .delete()
+                            .eq('code', targetCode);
+                        if (error) throw error;
+
+                        AdminDraft.clear(`redeem_${targetCode}`);
+                        state.activeCode = null;
+                        AdminToast.show('兌換代碼已刪除', 'success');
+                        await loadAllData();
+
+                        if (state.redeems.length > 0) selectRedeem(state.redeems[0].code);
+                        else startNewRedeem();
+                    } catch (err) {
+                        AdminToast.show("刪除失敗：" + err.message, "error");
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

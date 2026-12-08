@@ -1,5 +1,5 @@
 /**
- * 樂知學 管理中心 - 核心安全閘道、共用介面與自動暫存引擎 (js/admin-core.js)
+ * 樂知學 管理中心 - 核心安全閘道、共用介面、PWA 註冊與自動暫存引擎 (js/admin-core.js)
  * 安全設計：
  * Layer 1: Anti-Flash 全畫面鎖定遮罩
  * Layer 2: 初次進入工作階段時向 Auth 伺服器 (getUser) 與 profiles.role === 'admin' 完整核驗一次
@@ -40,24 +40,61 @@
     };
 
     // =========================================================
-    // 1. 基礎防護：禁止索引與防 iframe 劫持
+    // 0. 同步注入 PWA Standalone 標籤與安全防護標頭
     // =========================================================
-    function applyPageSecurityMeta() {
-        if (!document.querySelector('meta[name="robots"]')) {
-            const meta = document.createElement('meta');
-            meta.name = 'robots';
-            meta.content = 'noindex, nofollow, noarchive';
-            document.head.appendChild(meta);
-        }
+    function applyHeadTagsEarly() {
+        const head = document.head;
+        if (!head) return;
 
+        const ensureMeta = (name, content) => {
+            if (!head.querySelector(`meta[name="${name}"]`)) {
+                const m = document.createElement('meta');
+                m.name = name;
+                m.content = content;
+                head.appendChild(m);
+            }
+        };
+
+        const ensureLink = (rel, href) => {
+            if (!head.querySelector(`link[rel="${rel}"]`)) {
+                const l = document.createElement('link');
+                l.rel = rel;
+                l.href = href;
+                head.appendChild(l);
+            }
+        };
+
+        ensureMeta('robots', 'noindex, nofollow, noarchive');
+        ensureMeta('mobile-web-app-capable', 'yes');
+        ensureMeta('apple-mobile-web-app-capable', 'yes');
+        ensureMeta('apple-mobile-web-app-status-bar-style', 'default');
+        ensureMeta('apple-mobile-web-app-title', '樂知學管理');
+        ensureLink('manifest', '/manifest.json');
+        ensureLink('apple-touch-icon', '/images/icon-192.png');
+    }
+
+    function registerServiceWorker() {
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => {
+                    console.warn('Service Worker 註冊略過:', err);
+                });
+            });
+        }
+    }
+
+    function guardIframeEmbedding() {
         if (window.top !== window.self) {
             try {
                 window.top.location = window.self.location;
             } catch (e) {
-                document.body.innerHTML = '';
+                if (document.body) document.body.innerHTML = '';
             }
         }
     }
+
+    applyHeadTagsEarly();
+    registerServiceWorker();
 
     function isLoginPage() {
         const path = window.location.pathname;
@@ -67,7 +104,7 @@
     }
 
     // =========================================================
-    // 2. 全域彈窗 (AdminModal)、通知 (AdminToast) 與暫存 (AdminDraft)
+    // 1. 全域彈窗 (AdminModal)、通知 (AdminToast) 與暫存 (AdminDraft)
     // =========================================================
     const AdminDraft = {
         save: function (key, data) {
@@ -255,7 +292,7 @@
     };
 
     // =========================================================
-    // 3. Header 與次級導覽列自動注入
+    // 2. Header 與次級導覽列自動注入
     // =========================================================
     function injectNavigation(profile, user) {
         const headerTarget = document.querySelector('header.admin-header');
@@ -334,7 +371,7 @@
     }
 
     // =========================================================
-    // 4. 單次認證與工作階段安全機制
+    // 3. 單次認證與工作階段安全機制
     // =========================================================
     function ensureAuthMask() {
         let mask = document.getElementById('admin-auth-mask');
@@ -437,7 +474,8 @@
     }
 
     async function bootstrap() {
-        applyPageSecurityMeta();
+        applyHeadTagsEarly();
+        guardIframeEmbedding();
 
         if (window.supabaseClient) {
             window.supabaseClient.auth.onAuthStateChange((event) => {
@@ -486,7 +524,7 @@
     }
 
     // =========================================================
-    // 5. 對外公開 API (AdminCore)
+    // 4. 對外公開 API (AdminCore)
     // =========================================================
     const AdminCore = {
         ready: () => readyPromise,

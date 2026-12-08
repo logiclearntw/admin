@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="manifest.json">
     <title>英文教材管理｜樂知學 管理中心</title>
     <link rel="stylesheet" href="css/admin.css">
     <style>
@@ -147,7 +151,7 @@
             margin-bottom: 18px;
         }
 
-        .unsaved-badge {
+        .draft-status-pill {
             display: none;
             font-size: 11.5px;
             font-weight: 800;
@@ -157,7 +161,7 @@
             padding: 3px 9px;
             border-radius: 999px;
         }
-        .unsaved-badge.show { display: inline-flex; }
+        .draft-status-pill.show { display: inline-flex; }
 
         .empty-pane {
             padding: 42px 20px;
@@ -178,9 +182,48 @@
             font-weight: 700;
         }
 
+        /* 懸浮黏性固定操作列：下滑長列表也能一鍵新增與儲存 */
+        .sticky-editor-dock {
+            position: sticky;
+            bottom: 14px;
+            z-index: 90;
+            margin-top: 22px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid #cbdce9;
+            box-shadow: 0 10px 28px rgba(28, 45, 64, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .dock-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .dock-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-left: auto;
+        }
+
         @media (max-width: 760px) {
             .form-grid-3 { grid-template-columns: 1fr; }
             .form-grid-4 { grid-template-columns: 1fr 1fr; }
+            .sticky-editor-dock {
+                bottom: 8px;
+                padding: 10px 12px;
+            }
         }
     </style>
 </head>
@@ -193,7 +236,7 @@
             <div class="hero-content">
                 <span class="hero-pill">英文版本與課次庫</span>
                 <h1 class="hero-title">英文教材管理中心</h1>
-                <p class="hero-desc">直接編輯單字庫、課文句對、句型翻譯與克漏字測驗，點擊儲存即可同步至資料庫。</p>
+                <p class="hero-desc">編輯單字庫、課文句對、句型翻譯與克漏字測驗，變更會自動暫存，點擊儲存立即同步。</p>
             </div>
             <div class="hero-actions">
                 <button type="button" class="btn btn-outline" onclick="createSourceModal()">
@@ -240,9 +283,12 @@
                         <h2>
                             <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
                             <span id="editor-mode-label">編輯課程內容</span>
-                            <span class="unsaved-badge" id="unsaved-badge">尚未儲存變更</span>
+                            <span class="draft-status-pill" id="draft-status-pill">已自動暫存</span>
                         </h2>
                         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-discard-lesson" disabled onclick="discardChanges()">
+                                <span>取消修改</span>
+                            </button>
                             <button type="button" class="btn btn-danger-outline btn-sm" id="btn-delete-lesson" style="display:none;" onclick="confirmDeleteLesson()">
                                 <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                                 <span>刪除課次</span>
@@ -258,15 +304,15 @@
                     <div class="form-grid-3" style="margin-bottom: 14px;">
                         <div class="form-group">
                             <label class="form-label" for="les-source">所屬版本</label>
-                            <select id="les-source" class="form-select" onchange="markDirty()"></select>
+                            <select id="les-source" class="form-select" onchange="handleMetaChange('source_id', this.value)"></select>
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="les-unit">單元編號 (Unit)</label>
-                            <input type="text" id="les-unit" class="form-control" placeholder="例如：Lesson 1" oninput="markDirty()">
+                            <input type="text" id="les-unit" class="form-control" placeholder="例如：Lesson 1" oninput="handleMetaChange('unit_name', this.value)">
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="les-title">課程標題</label>
-                            <input type="text" id="les-title" class="form-control" placeholder="例如：The Power of Words" oninput="markDirty()">
+                            <input type="text" id="les-title" class="form-control" placeholder="例如：The Power of Words" oninput="handleMetaChange('title', this.value)">
                         </div>
                     </div>
 
@@ -276,26 +322,26 @@
                             <div class="form-hint">開啟後前台下載中心與書架將立即顯示此課次</div>
                         </div>
                         <label class="switch-ui">
-                            <input type="checkbox" id="les-published" checked onchange="markDirty()">
+                            <input type="checkbox" id="les-published" checked onchange="handleMetaChange('is_published', this.checked)">
                             <span class="switch-track"></span>
                         </label>
                     </div>
 
                     <!-- 題型分頁切換 -->
                     <div class="editor-subtabs">
-                        <button type="button" class="subtab-btn active" onclick="switchSubTab('vocab', this)">
+                        <button type="button" class="subtab-btn active" id="subtab-vocab" onclick="switchSubTab('vocab', this)">
                             <span>單字庫</span>
                             <span class="subtab-count" id="cnt-vocab">0</span>
                         </button>
-                        <button type="button" class="subtab-btn" onclick="switchSubTab('textbook', this)">
+                        <button type="button" class="subtab-btn" id="subtab-textbook" onclick="switchSubTab('textbook', this)">
                             <span>課文句對</span>
                             <span class="subtab-count" id="cnt-textbook">0</span>
                         </button>
-                        <button type="button" class="subtab-btn" onclick="switchSubTab('translations', this)">
+                        <button type="button" class="subtab-btn" id="subtab-translations" onclick="switchSubTab('translations', this)">
                             <span>句型翻譯</span>
                             <span class="subtab-count" id="cnt-trans">0</span>
                         </button>
-                        <button type="button" class="subtab-btn" onclick="switchSubTab('cloze', this)">
+                        <button type="button" class="subtab-btn" id="subtab-cloze" onclick="switchSubTab('cloze', this)">
                             <span>克漏字題組</span>
                             <span class="subtab-count" id="cnt-cloze">0</span>
                         </button>
@@ -365,6 +411,29 @@
                         </div>
                         <div class="items-stack" id="cloze-blanks-root"></div>
                     </div>
+
+                    <!-- 底部黏性固定操作工具列 -->
+                    <div class="sticky-editor-dock" id="sticky-editor-dock">
+                        <div class="dock-left">
+                            <button type="button" class="btn btn-outline btn-sm" id="dock-btn-add" onclick="triggerContextualAdd()">
+                                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                <span id="dock-add-label">新增單字</span>
+                            </button>
+                            <button type="button" class="btn btn-outline btn-sm" id="dock-btn-cloze-pick" style="display:none;" onclick="convertSelectionToBlank()">
+                                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line></svg>
+                                <span>反白轉題目格</span>
+                            </button>
+                        </div>
+                        <div class="dock-right">
+                            <button type="button" class="btn btn-secondary btn-sm" id="dock-btn-discard" disabled onclick="discardChanges()">
+                                <span>取消修改</span>
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" id="dock-btn-save" onclick="saveCurrentLesson()">
+                                <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                                <span>一鍵儲存</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </section>
         </div>
@@ -380,8 +449,16 @@
             activeLessonId: null,
             activeSubTab: 'vocab',
             isDirty: false,
-            draft: {
-                source_id: '',
+            draft: createEmptyDraft('')
+        };
+
+        const ICON_UP = `<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
+        const ICON_DOWN = `<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+        const ICON_DEL = `<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+
+        function createEmptyDraft(sourceId) {
+            return {
+                source_id: sourceId || '',
                 unit_name: '',
                 title: '',
                 is_published: true,
@@ -389,12 +466,12 @@
                 textbook_sentences: [],
                 translations: [],
                 cloze_data: { passage: '', blanks: [] }
-            }
-        };
+            };
+        }
 
-        const ICON_UP = `<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
-        const ICON_DOWN = `<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
-        const ICON_DEL = `<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+        function getCurrentDraftKey() {
+            return state.activeLessonId ? `en_lesson_${state.activeLessonId}` : 'en_lesson_new';
+        }
 
         document.addEventListener('DOMContentLoaded', init);
 
@@ -441,9 +518,7 @@
             const filterSel = document.getElementById('filter-source');
             const prevFilter = filterSel.value;
             filterSel.innerHTML = '<option value="all">全部版本</option>';
-            state.sources.forEach(s => {
-                filterSel.add(new Option(s.name, s.id));
-            });
+            state.sources.forEach(s => filterSel.add(new Option(s.name, s.id)));
             if (prevFilter && (prevFilter === 'all' || state.sources.some(s => s.id === prevFilter))) {
                 filterSel.value = prevFilter;
             }
@@ -451,9 +526,7 @@
             const editorSel = document.getElementById('les-source');
             const prevEditor = editorSel.value;
             editorSel.innerHTML = '';
-            state.sources.forEach(s => {
-                editorSel.add(new Option(s.name, s.id));
-            });
+            state.sources.forEach(s => editorSel.add(new Option(s.name, s.id)));
             if (prevEditor && state.sources.some(s => s.id === prevEditor)) {
                 editorSel.value = prevEditor;
             }
@@ -493,13 +566,17 @@
                 const srcName = srcMap.get(l.source_id) || '未指定版本';
                 const vLen = Array.isArray(l.vocabulary) ? l.vocabulary.length : 0;
                 const sLen = Array.isArray(l.textbook_sentences) ? l.textbook_sentences.length : 0;
+                const hasDraft = AdminDraft.has(`en_lesson_${l.id}`);
 
                 return `
-                    <div class="sidebar-item ${isActive ? 'active' : ''}" onclick="requestSelectLesson('${l.id}')">
+                    <div class="sidebar-item ${isActive ? 'active' : ''}" onclick="selectLesson('${l.id}')">
                         <div class="sidebar-item-title">${AdminCore.escapeHtml(l.unit_name)} · ${AdminCore.escapeHtml(l.title)}</div>
                         <div class="sidebar-item-meta">
                             <span>${AdminCore.escapeHtml(srcName)} · ${vLen}字 / ${sLen}句</span>
-                            <span class="badge ${l.is_published ? 'badge-success' : 'badge-muted'}">${l.is_published ? '已發布' : '草稿'}</span>
+                            <div style="display:flex; gap:4px;">
+                                ${hasDraft ? '<span class="badge badge-warning">有暫存</span>' : ''}
+                                <span class="badge ${l.is_published ? 'badge-success' : 'badge-muted'}">${l.is_published ? '已發布' : '草稿'}</span>
+                            </div>
                         </div>
                     </div>
                 `;
@@ -511,29 +588,37 @@
             document.getElementById('lesson-editor-root').style.display = isEmpty ? 'none' : 'block';
         }
 
-        function markDirty() {
-            state.isDirty = true;
-            document.getElementById('unsaved-badge').classList.add('show');
-        }
+        function setDraftUIState(dirty, savedAt = null) {
+            const wasDirty = state.isDirty;
+            state.isDirty = dirty;
+            const pill = document.getElementById('draft-status-pill');
+            const discardTop = document.getElementById('btn-discard-lesson');
+            const discardDock = document.getElementById('dock-btn-discard');
 
-        function clearDirty() {
-            state.isDirty = false;
-            document.getElementById('unsaved-badge').classList.remove('show');
-        }
+            discardTop.disabled = !dirty;
+            discardDock.disabled = !dirty;
 
-        function requestSelectLesson(id) {
-            if (id === state.activeLessonId) return;
-            if (state.isDirty) {
-                AdminModal.show({
-                    type: 'danger',
-                    title: '尚有未儲存變更',
-                    desc: '您對目前課程進行了修改但尚未儲存，切換課次將會遺失這些變更，確定要切換嗎？',
-                    confirmText: '放棄變更並切換',
-                    onConfirm: () => selectLesson(id)
-                });
+            if (dirty) {
+                const timeText = savedAt ? ` (${AdminDraft.formatTime(savedAt)})` : '';
+                pill.textContent = `已自動暫存${timeText}`;
+                pill.classList.add('show');
             } else {
-                selectLesson(id);
+                pill.classList.remove('show');
             }
+
+            if (wasDirty !== dirty) {
+                renderLessonSidebar();
+            }
+        }
+
+        function markDirty() {
+            const record = AdminDraft.save(getCurrentDraftKey(), state.draft);
+            setDraftUIState(true, record ? record.savedAt : Date.now());
+        }
+
+        function handleMetaChange(field, value) {
+            state.draft[field] = value;
+            markDirty();
         }
 
         function selectLesson(id) {
@@ -545,22 +630,30 @@
             document.getElementById('editor-mode-label').textContent = '編輯課程內容';
             document.getElementById('btn-delete-lesson').style.display = 'inline-flex';
 
-            state.draft = {
-                source_id: lesson.source_id || (state.sources[0]?.id || ''),
-                unit_name: lesson.unit_name || '',
-                title: lesson.title || '',
-                is_published: lesson.is_published !== false,
-                vocabulary: JSON.parse(JSON.stringify(Array.isArray(lesson.vocabulary) ? lesson.vocabulary : [])),
-                textbook_sentences: JSON.parse(JSON.stringify(Array.isArray(lesson.textbook_sentences) ? lesson.textbook_sentences : [])),
-                translations: JSON.parse(JSON.stringify(Array.isArray(lesson.translations) ? lesson.translations : [])),
-                cloze_data: {
-                    passage: lesson.cloze_data?.passage || '',
-                    blanks: JSON.parse(JSON.stringify(Array.isArray(lesson.cloze_data?.blanks) ? lesson.cloze_data.blanks : []))
-                }
-            };
+            const savedDraft = AdminDraft.load(getCurrentDraftKey());
+            if (savedDraft && savedDraft.data) {
+                state.draft = JSON.parse(JSON.stringify(savedDraft.data));
+                applyDraftToEditor();
+                setDraftUIState(true, savedDraft.savedAt);
+                AdminToast.show(`已還原「${lesson.unit_name}」的自動暫存草稿`, 'info');
+            } else {
+                state.draft = {
+                    source_id: lesson.source_id || (state.sources[0]?.id || ''),
+                    unit_name: lesson.unit_name || '',
+                    title: lesson.title || '',
+                    is_published: lesson.is_published !== false,
+                    vocabulary: JSON.parse(JSON.stringify(Array.isArray(lesson.vocabulary) ? lesson.vocabulary : [])),
+                    textbook_sentences: JSON.parse(JSON.stringify(Array.isArray(lesson.textbook_sentences) ? lesson.textbook_sentences : [])),
+                    translations: JSON.parse(JSON.stringify(Array.isArray(lesson.translations) ? lesson.translations : [])),
+                    cloze_data: {
+                        passage: lesson.cloze_data?.passage || '',
+                        blanks: JSON.parse(JSON.stringify(Array.isArray(lesson.cloze_data?.blanks) ? lesson.cloze_data.blanks : []))
+                    }
+                };
+                applyDraftToEditor();
+                setDraftUIState(false);
+            }
 
-            applyDraftToEditor();
-            clearDirty();
             renderLessonSidebar();
         }
 
@@ -574,40 +667,44 @@
                 return;
             }
 
-            const proceed = () => {
-                toggleWorkspaceEmpty(false);
-                state.activeLessonId = null;
-                document.getElementById('editor-mode-label').textContent = '建立新課次';
-                document.getElementById('btn-delete-lesson').style.display = 'none';
+            toggleWorkspaceEmpty(false);
+            state.activeLessonId = null;
+            document.getElementById('editor-mode-label').textContent = '建立新課次';
+            document.getElementById('btn-delete-lesson').style.display = 'none';
 
-                const filterSrc = document.getElementById('filter-source').value;
-                state.draft = {
-                    source_id: filterSrc !== 'all' ? filterSrc : state.sources[0].id,
-                    unit_name: '',
-                    title: '',
-                    is_published: true,
-                    vocabulary: [],
-                    textbook_sentences: [],
-                    translations: [],
-                    cloze_data: { passage: '', blanks: [] }
-                };
-
+            const savedDraft = AdminDraft.load('en_lesson_new');
+            if (savedDraft && savedDraft.data) {
+                state.draft = JSON.parse(JSON.stringify(savedDraft.data));
                 applyDraftToEditor();
-                clearDirty();
-                renderLessonSidebar();
-            };
-
-            if (state.isDirty) {
-                AdminModal.show({
-                    type: 'danger',
-                    title: '尚有未儲存變更',
-                    desc: '確定要放棄目前的未儲存變更並建立新課次嗎？',
-                    confirmText: '確認放棄',
-                    onConfirm: proceed
-                });
+                setDraftUIState(true, savedDraft.savedAt);
+                AdminToast.show('已還原未儲存的新建課次草稿', 'info');
             } else {
-                proceed();
+                const filterSrc = document.getElementById('filter-source').value;
+                state.draft = createEmptyDraft(filterSrc !== 'all' ? filterSrc : state.sources[0].id);
+                applyDraftToEditor();
+                setDraftUIState(false);
             }
+
+            renderLessonSidebar();
+        }
+
+        function discardChanges() {
+            const key = getCurrentDraftKey();
+            AdminModal.show({
+                type: 'danger',
+                title: '取消修改並還原',
+                desc: '確定要捨棄目前的編輯與本機自動暫存，還原為資料庫中的原始課次內容嗎？',
+                confirmText: '確認還原',
+                onConfirm: () => {
+                    AdminDraft.clear(key);
+                    if (state.activeLessonId) {
+                        selectLesson(state.activeLessonId);
+                    } else {
+                        startNewLesson();
+                    }
+                    AdminToast.show('已取消修改並還原內容', 'info');
+                }
+            });
         }
 
         function applyDraftToEditor() {
@@ -622,6 +719,7 @@
             renderTranslationsPane();
             renderClozeBlanksPane();
             updateCounts();
+            updateStickyDockUI();
         }
 
         function updateCounts() {
@@ -637,6 +735,37 @@
             btn.classList.add('active');
             document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
             document.getElementById(`pane-${tab}`).classList.add('active');
+            updateStickyDockUI();
+        }
+
+        function updateStickyDockUI() {
+            const labels = {
+                vocab: '新增單字',
+                textbook: '新增課文句子',
+                translations: '新增翻譯題',
+                cloze: '手動新增空格'
+            };
+            document.getElementById('dock-add-label').textContent = labels[state.activeSubTab] || '新增項目';
+            document.getElementById('dock-btn-cloze-pick').style.display = state.activeSubTab === 'cloze' ? 'inline-flex' : 'none';
+        }
+
+        function triggerContextualAdd() {
+            if (state.activeSubTab === 'vocab') addVocabItem(true);
+            else if (state.activeSubTab === 'textbook') addSentenceItem(true);
+            else if (state.activeSubTab === 'translations') addTranslationItem(true);
+            else if (state.activeSubTab === 'cloze') addClozeBlank(true);
+        }
+
+        function focusLastCardIn(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const cards = container.querySelectorAll('.item-editor-card');
+            const lastCard = cards[cards.length - 1];
+            if (lastCard) {
+                lastCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const firstInput = lastCard.querySelector('input[type="text"], textarea');
+                if (firstInput) setTimeout(() => firstInput.focus({ preventScroll: true }), 180);
+            }
         }
 
         // =========================================================
@@ -645,7 +774,7 @@
         function renderVocabPane() {
             const root = document.getElementById('vocab-list-root');
             if (state.draft.vocabulary.length === 0) {
-                root.innerHTML = `<div class="empty-pane">尚無單字資料，點擊右上角「新增單字」開始建立。</div>`;
+                root.innerHTML = `<div class="empty-pane">尚無單字資料，點擊「新增單字」開始建立。</div>`;
                 return;
             }
 
@@ -701,7 +830,7 @@
             `).join('');
         }
 
-        function addVocabItem() {
+        function addVocabItem(focusNew = false) {
             state.draft.vocabulary.push({
                 word: '', pos: '', chinese: '', is_phrase: false,
                 desc: '', sentence_en: '', sentence_ch: '', standard_ans: ''
@@ -709,6 +838,7 @@
             markDirty();
             updateCounts();
             renderVocabPane();
+            if (focusNew) focusLastCardIn('vocab-list-root');
         }
 
         function updateVocabField(idx, field, value) {
@@ -723,7 +853,7 @@
         function renderTextbookPane() {
             const root = document.getElementById('textbook-list-root');
             if (state.draft.textbook_sentences.length === 0) {
-                root.innerHTML = `<div class="empty-pane">尚無課文句子，點擊右上角「新增課文句子」開始建立。</div>`;
+                root.innerHTML = `<div class="empty-pane">尚無課文句子，點擊「新增課文句子」開始建立。</div>`;
                 return;
             }
 
@@ -749,11 +879,12 @@
             `).join('');
         }
 
-        function addSentenceItem() {
+        function addSentenceItem(focusNew = false) {
             state.draft.textbook_sentences.push({ en: '', ch: '' });
             markDirty();
             updateCounts();
             renderTextbookPane();
+            if (focusNew) focusLastCardIn('textbook-list-root');
         }
 
         // =========================================================
@@ -762,7 +893,7 @@
         function renderTranslationsPane() {
             const root = document.getElementById('translations-list-root');
             if (state.draft.translations.length === 0) {
-                root.innerHTML = `<div class="empty-pane">尚無翻譯題目，點擊右上角「新增翻譯題」開始建立。</div>`;
+                root.innerHTML = `<div class="empty-pane">尚無翻譯題目，點擊「新增翻譯題」開始建立。</div>`;
                 return;
             }
 
@@ -788,11 +919,12 @@
             `).join('');
         }
 
-        function addTranslationItem() {
+        function addTranslationItem(focusNew = false) {
             state.draft.translations.push({ ch: '', en: '' });
             markDirty();
             updateCounts();
             renderTranslationsPane();
+            if (focusNew) focusLastCardIn('translations-list-root');
         }
 
         function updateSentenceField(arrName, idx, field, val) {
@@ -893,13 +1025,14 @@
             }).join('');
         }
 
-        function addClozeBlank() {
+        function addClozeBlank(focusNew = false) {
             const existingIds = state.draft.cloze_data.blanks.map(b => Number(b.id) || 0);
             const nextId = existingIds.length > 0 ? Math.max(...existingIds) + 1 : 1;
             state.draft.cloze_data.blanks.push({ id: nextId, answer: '', options: [] });
             markDirty();
             updateCounts();
             renderClozeBlanksPane();
+            if (focusNew) focusLastCardIn('cloze-blanks-root');
         }
 
         function updateClozeBlank(idx, key, val) {
@@ -926,9 +1059,6 @@
             renderClozeBlanksPane();
         }
 
-        // =========================================================
-        // 陣列排序與移除輔助
-        // =========================================================
         function moveItem(arrName, idx, dir) {
             const arr = state.draft[arrName];
             const target = idx + dir;
@@ -966,9 +1096,9 @@
                 return;
             }
 
-            const btn = document.getElementById('btn-save-lesson');
-            btn.disabled = true;
-            btn.querySelector('span').textContent = '儲存中...';
+            const topBtn = document.getElementById('btn-save-lesson');
+            const dockBtn = document.getElementById('dock-btn-save');
+            [topBtn, dockBtn].forEach(b => { b.disabled = true; b.querySelector('span').textContent = '儲存中...'; });
 
             try {
                 const { supabase } = await AdminCore.verifyWriteAccess();
@@ -1020,6 +1150,7 @@
                     updated_at: new Date().toISOString()
                 };
 
+                const oldDraftKey = getCurrentDraftKey();
                 let savedRecord = null;
                 if (state.activeLessonId) {
                     const { data, error } = await supabase
@@ -1041,6 +1172,7 @@
                     savedRecord = data;
                 }
 
+                AdminDraft.clear(oldDraftKey);
                 await loadAllData();
                 if (savedRecord) selectLesson(savedRecord.id);
                 AdminToast.show("英文課程內容已成功儲存", "success");
@@ -1049,8 +1181,7 @@
                 console.error("儲存英文課程失敗:", err);
                 AdminToast.show("儲存失敗：" + err.message, "error");
             } finally {
-                btn.disabled = false;
-                btn.querySelector('span').textContent = '一鍵儲存';
+                [topBtn, dockBtn].forEach(b => { b.disabled = false; b.querySelector('span').textContent = '一鍵儲存'; });
             }
         }
 
@@ -1072,7 +1203,7 @@
                             .eq('id', state.activeLessonId);
                         if (error) throw error;
 
-                        clearDirty();
+                        AdminDraft.clear(getCurrentDraftKey());
                         state.activeLessonId = null;
                         AdminToast.show("課次已刪除", "success");
                         await loadAllData();
@@ -1176,7 +1307,7 @@
                             .eq('id', src.id);
                         if (error) throw error;
 
-                        clearDirty();
+                        state.lessons.filter(l => l.source_id === src.id).forEach(l => AdminDraft.clear(`en_lesson_${l.id}`));
                         state.activeLessonId = null;
                         document.getElementById('filter-source').value = 'all';
                         AdminToast.show(`已刪除版本「${src.name}」`, "success");

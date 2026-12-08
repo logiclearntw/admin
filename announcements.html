@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="manifest.json">
     <title>公告管理中心｜樂知學 管理中心</title>
     <link rel="stylesheet" href="css/admin.css">
     <style>
@@ -12,7 +16,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
@@ -121,7 +125,6 @@
             border: 1px solid var(--color-border);
         }
 
-        /* 學生端公告預覽卡片 */
         .preview-stage {
             display: none;
             background: linear-gradient(145deg, #ffffff 0%, #f2f8fd 100%);
@@ -144,42 +147,11 @@
             pointer-events: none;
         }
 
-        .preview-inner {
-            position: relative;
-            z-index: 1;
-        }
-
-        .preview-banner {
-            width: 100%;
-            max-height: 220px;
-            object-fit: cover;
-            border-radius: 12px;
-            border: 1px solid var(--color-border);
-            margin-bottom: 16px;
-        }
-
-        .preview-meta {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-
-        .preview-title {
-            font-size: 22px;
-            font-weight: 850;
-            color: var(--color-text);
-            margin: 0 0 16px;
-            line-height: 1.35;
-        }
-
-        .preview-content {
-            font-size: 15px;
-            line-height: 1.8;
-            color: #1e293b;
-        }
-
+        .preview-inner { position: relative; z-index: 1; }
+        .preview-banner { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; border: 1px solid var(--color-border); margin-bottom: 16px; }
+        .preview-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .preview-title { font-size: 22px; font-weight: 850; color: var(--color-text); margin: 0 0 16px; line-height: 1.35; }
+        .preview-content { font-size: 15px; line-height: 1.8; color: #1e293b; }
         .preview-content p { margin: 0 0 12px; }
         .preview-content h3 { font-size: 17.5px; font-weight: 800; margin: 16px 0 8px; color: #0f172a; }
         .preview-content blockquote { margin: 12px 0; padding: 4px 0 4px 14px; border-left: 3px solid #cbd5e1; color: #475569; }
@@ -188,12 +160,7 @@
         .preview-content code { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 5px; padding: 2px 6px; font-family: monospace; font-size: 0.9em; }
         .preview-content a { color: var(--color-primary); text-decoration: underline; font-weight: 700; }
 
-        .filter-pills {
-            display: flex;
-            gap: 4px;
-            flex-wrap: wrap;
-        }
-
+        .filter-pills { display: flex; gap: 4px; flex-wrap: wrap; }
         .filter-pill-btn {
             border: 1px solid var(--color-border);
             background: #fff;
@@ -204,18 +171,20 @@
             font-weight: 750;
             transition: all var(--transition-fast);
         }
+        .filter-pill-btn.active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+        .divider-line { height: 1px; background: #f1f5f9; margin: 18px 0; }
 
-        .filter-pill-btn.active {
-            background: var(--color-primary);
-            border-color: var(--color-primary);
-            color: #fff;
+        .draft-status-pill {
+            display: none;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #b45309;
+            background: var(--color-warning-light);
+            border: 1px solid #fde68a;
+            padding: 3px 9px;
+            border-radius: 999px;
         }
-
-        .divider-line {
-            height: 1px;
-            background: #f1f5f9;
-            margin: 18px 0;
-        }
+        .draft-status-pill.show { display: inline-flex; }
     </style>
 </head>
 <body class="auth-checking" data-page="announcements">
@@ -223,12 +192,11 @@
     <header class="admin-header" data-subtitle="公告管理中心"></header>
 
     <main class="admin-main">
-        <!-- Hero 標頭 -->
         <section class="dna-hero-card">
             <div class="hero-content">
                 <span class="hero-pill">即時推播與新聞中心</span>
                 <h1 class="hero-title">公告管理中心</h1>
-                <p class="hero-desc">撰寫、排程與置頂平台公告，儲存後將立即同步至前台公告視窗與未讀紅點提示。</p>
+                <p class="hero-desc">撰寫、排程與置頂平台公告，編輯過程將自動暫存至本機，儲存後立即同步至前台。</p>
             </div>
             <div class="hero-actions">
                 <button type="button" class="btn btn-primary" onclick="startCreateAnnouncement()">
@@ -259,14 +227,19 @@
                 <div class="panel-heading">
                     <h2 id="editor-heading">
                         <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                        <span>建立新公告</span>
+                        <span id="editor-heading-title">建立新公告</span>
+                        <span class="draft-status-pill" id="draft-status-pill">已自動暫存</span>
                     </h2>
 
                     <div class="editor-actions-bar">
                         <div class="mode-seg">
-                            <button type="button" class="mode-seg-btn active" id="btn-mode-edit" onclick="switchEditorView('edit')">編輯內容</button>
-                            <button type="button" class="mode-seg-btn" id="btn-mode-preview" onclick="switchEditorView('preview')">學生視角預覽</button>
+                            <button type="button" class="mode-seg-btn active" id="btn-mode-edit" onclick="switchEditorView('edit')">編輯</button>
+                            <button type="button" class="mode-seg-btn" id="btn-mode-preview" onclick="switchEditorView('preview')">預覽</button>
                         </div>
+
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-discard-anno" disabled onclick="discardChanges()">
+                            <span>取消修改</span>
+                        </button>
 
                         <button type="button" class="btn btn-danger-outline btn-sm" id="btn-delete-anno" style="display:none;" onclick="confirmDeleteAnnouncement()">
                             <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
@@ -285,12 +258,12 @@
                     <div class="form-grid-2">
                         <div class="form-group">
                             <label class="form-label" for="inp-title">公告標題</label>
-                            <input type="text" id="inp-title" class="form-control" placeholder="例如：114 學年度高一英文教材上線通知">
+                            <input type="text" id="inp-title" class="form-control" placeholder="例如：114 學年度高一英文教材上線通知" oninput="handleFormChange()">
                         </div>
 
                         <div class="form-group">
                             <label class="form-label" for="inp-category">公告分類</label>
-                            <select id="inp-category" class="form-select">
+                            <select id="inp-category" class="form-select" onchange="handleFormChange()">
                                 <option value="notice">重要通知 (notice)</option>
                                 <option value="update">功能更新 (update)</option>
                                 <option value="event">學習活動 (event)</option>
@@ -306,7 +279,7 @@
                                 <div class="form-hint">關閉時僅保存為草稿，前台學員無法看到</div>
                             </div>
                             <label class="switch-ui">
-                                <input type="checkbox" id="inp-published" checked>
+                                <input type="checkbox" id="inp-published" checked onchange="handleFormChange()">
                                 <span class="switch-track"></span>
                             </label>
                         </div>
@@ -317,7 +290,7 @@
                                 <div class="form-hint">置頂公告將優先固定於公告列表最上方</div>
                             </div>
                             <label class="switch-ui">
-                                <input type="checkbox" id="inp-pinned">
+                                <input type="checkbox" id="inp-pinned" onchange="handleFormChange()">
                                 <span class="switch-track"></span>
                             </label>
                         </div>
@@ -326,15 +299,15 @@
                     <div class="form-grid-2">
                         <div class="form-group">
                             <label class="form-label" for="inp-starts">開始顯示時間 (台灣時間)</label>
-                            <input type="datetime-local" id="inp-starts" class="form-control">
+                            <input type="datetime-local" id="inp-starts" class="form-control" onchange="handleFormChange()">
                         </div>
 
                         <div class="form-group">
                             <label class="form-label" for="inp-expires">
                                 <span>自動下架時間 (選填)</span>
-                                <button type="button" class="btn-mini-clear" onclick="document.getElementById('inp-expires').value=''" style="background:none;border:none;color:var(--color-primary);font-size:11.5px;font-weight:750;">清除</button>
+                                <button type="button" onclick="document.getElementById('inp-expires').value=''; handleFormChange();" style="background:none;border:none;color:var(--color-primary);font-size:11.5px;font-weight:750;">清除</button>
                             </label>
-                            <input type="datetime-local" id="inp-expires" class="form-control">
+                            <input type="datetime-local" id="inp-expires" class="form-control" onchange="handleFormChange()">
                         </div>
                     </div>
 
@@ -344,20 +317,20 @@
                             <span class="form-hint">支援 **粗體**、*斜體*、## 標題、&gt; 引用、- 清單、![說明](圖片)</span>
                         </label>
                         <div class="md-toolbar">
-                            <button type="button" class="md-tool-btn" onclick="insertMdSyntax('## ', '')" title="插入小標題">標題</button>
-                            <button type="button" class="md-tool-btn" onclick="insertMdSyntax('**', '**')" title="粗體"><b>B</b></button>
-                            <button type="button" class="md-tool-btn" onclick="insertMdSyntax('*', '*')" title="斜體"><i>I</i></button>
-                            <button type="button" class="md-tool-btn" onclick="insertMdSyntax('__', '__')" title="底線"><u>U</u></button>
-                            <button type="button" class="md-tool-btn" onclick="insertMdSyntax('> ', '')" title="引用框">引用</button>
-                            <button type="button" class="md-tool-btn" onclick="insertMdSyntax('- ', '')" title="條列清單">清單</button>
-                            <button type="button" class="md-tool-btn" onclick="insertMdSyntax('[連結文字](https://', ')')" title="超連結">連結</button>
-                            <button type="button" class="md-tool-btn" onclick="triggerInlineImageUpload()" title="直接上傳圖片並插入內文">
+                            <button type="button" class="md-tool-btn" onclick="insertMdSyntax('## ', '')">標題</button>
+                            <button type="button" class="md-tool-btn" onclick="insertMdSyntax('**', '**')"><b>B</b></button>
+                            <button type="button" class="md-tool-btn" onclick="insertMdSyntax('*', '*')"><i>I</i></button>
+                            <button type="button" class="md-tool-btn" onclick="insertMdSyntax('__', '__')"><u>U</u></button>
+                            <button type="button" class="md-tool-btn" onclick="insertMdSyntax('> ', '')">引用</button>
+                            <button type="button" class="md-tool-btn" onclick="insertMdSyntax('- ', '')">清單</button>
+                            <button type="button" class="md-tool-btn" onclick="insertMdSyntax('[連結文字](https://', ')')">連結</button>
+                            <button type="button" class="md-tool-btn" onclick="triggerInlineImageUpload()">
                                 <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                                 <span>上傳插圖</span>
                             </button>
                             <input type="file" id="file-inline-img" style="display:none;" accept="image/*" onchange="handleInlineImageUpload(event)">
                         </div>
-                        <textarea id="inp-content" class="form-textarea md-textarea-attached" placeholder="請輸入公告詳細說明..."></textarea>
+                        <textarea id="inp-content" class="form-textarea md-textarea-attached" placeholder="請輸入公告詳細說明..." oninput="handleFormChange()"></textarea>
                     </div>
 
                     <div class="divider-line"></div>
@@ -366,7 +339,7 @@
                         <div class="form-group">
                             <label class="form-label" for="inp-banner">詳細頁封面橫幅 (選填)</label>
                             <div class="upload-row">
-                                <input type="url" id="inp-banner" class="form-control" placeholder="貼上圖片網址或點擊右側上傳" oninput="updateImagePreview('banner')">
+                                <input type="url" id="inp-banner" class="form-control" placeholder="貼上圖片網址或點擊右側上傳" oninput="updateImagePreview('banner'); handleFormChange();">
                                 <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('file-banner-img').click()">上傳</button>
                                 <input type="file" id="file-banner-img" style="display:none;" accept="image/*" onchange="handleCoverUpload(event, 'banner')">
                             </div>
@@ -379,7 +352,7 @@
                         <div class="form-group">
                             <label class="form-label" for="inp-thumb">列表縮圖 (選填)</label>
                             <div class="upload-row">
-                                <input type="url" id="inp-thumb" class="form-control" placeholder="貼上縮圖網址或點擊右側上傳" oninput="updateImagePreview('thumb')">
+                                <input type="url" id="inp-thumb" class="form-control" placeholder="貼上縮圖網址或點擊右側上傳" oninput="updateImagePreview('thumb'); handleFormChange();">
                                 <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('file-thumb-img').click()">上傳</button>
                                 <input type="file" id="file-thumb-img" style="display:none;" accept="image/*" onchange="handleCoverUpload(event, 'thumb')">
                             </div>
@@ -393,11 +366,11 @@
                     <div class="form-grid-2" style="margin-top: 16px;">
                         <div class="form-group">
                             <label class="form-label" for="inp-action-label">導向按鈕文字 (選填)</label>
-                            <input type="text" id="inp-action-label" class="form-control" placeholder="例如：前往教材下載中心">
+                            <input type="text" id="inp-action-label" class="form-control" placeholder="例如：前往教材下載中心" oninput="handleFormChange()">
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="inp-action-url">導向目標網址 (選填)</label>
-                            <input type="url" id="inp-action-url" class="form-control" placeholder="https://...">
+                            <input type="url" id="inp-action-url" class="form-control" placeholder="https://..." oninput="handleFormChange()">
                         </div>
                     </div>
                 </div>
@@ -418,7 +391,8 @@
             announcements: [],
             activeId: null,
             statusFilter: 'all',
-            viewMode: 'edit'
+            viewMode: 'edit',
+            isDirty: false
         };
 
         const CATEGORY_LABELS = {
@@ -427,6 +401,10 @@
             event:  { label: '學習活動', cls: 'badge-success' },
             alert:  { label: '緊急公告', cls: 'badge-danger' }
         };
+
+        function getCurrentDraftKey() {
+            return state.activeId ? `anno_${state.activeId}` : 'anno_new';
+        }
 
         document.addEventListener('DOMContentLoaded', init);
 
@@ -492,6 +470,7 @@
                 const isExpired = a.expires_at && new Date(a.expires_at) <= now;
                 const isScheduled = a.starts_at && new Date(a.starts_at) > now;
                 const dateStr = new Date(a.starts_at || a.created_at).toLocaleDateString('zh-TW');
+                const hasDraft = AdminDraft.has(`anno_${a.id}`);
 
                 let statusBadge = '';
                 if (!a.is_published) statusBadge = '<span class="badge badge-muted">草稿</span>';
@@ -505,6 +484,7 @@
                         <div class="sidebar-item-meta">
                             <span>${cat.label} · ${dateStr}</span>
                             <div style="display:flex; gap:4px;">
+                                ${hasDraft ? '<span class="badge badge-warning">有暫存</span>' : ''}
                                 ${a.is_pinned ? '<span class="badge badge-warning">置頂</span>' : ''}
                                 ${statusBadge}
                             </div>
@@ -512,6 +492,60 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function setDraftUIState(dirty, savedAt = null) {
+            state.isDirty = dirty;
+            const pill = document.getElementById('draft-status-pill');
+            const discardBtn = document.getElementById('btn-discard-anno');
+
+            discardBtn.disabled = !dirty;
+            if (dirty) {
+                const timeText = savedAt ? ` (${AdminDraft.formatTime(savedAt)})` : '';
+                pill.textContent = `已自動暫存${timeText}`;
+                pill.classList.add('show');
+            } else {
+                pill.classList.remove('show');
+            }
+        }
+
+        function readFormValues() {
+            return {
+                title: document.getElementById('inp-title').value,
+                category: document.getElementById('inp-category').value,
+                is_published: document.getElementById('inp-published').checked,
+                is_pinned: document.getElementById('inp-pinned').checked,
+                starts_local: document.getElementById('inp-starts').value,
+                expires_local: document.getElementById('inp-expires').value,
+                content: document.getElementById('inp-content').value,
+                banner_url: document.getElementById('inp-banner').value,
+                thumbnail_url: document.getElementById('inp-thumb').value,
+                action_label: document.getElementById('inp-action-label').value,
+                action_url: document.getElementById('inp-action-url').value
+            };
+        }
+
+        function writeFormValues(v) {
+            document.getElementById('inp-title').value = v.title || '';
+            document.getElementById('inp-category').value = v.category || 'notice';
+            document.getElementById('inp-published').checked = v.is_published !== false;
+            document.getElementById('inp-pinned').checked = Boolean(v.is_pinned);
+            document.getElementById('inp-starts').value = v.starts_local || '';
+            document.getElementById('inp-expires').value = v.expires_local || '';
+            document.getElementById('inp-content').value = v.content || '';
+            document.getElementById('inp-banner').value = v.banner_url || '';
+            document.getElementById('inp-thumb').value = v.thumbnail_url || '';
+            document.getElementById('inp-action-label').value = v.action_label || '';
+            document.getElementById('inp-action-url').value = v.action_url || '';
+
+            updateImagePreview('banner');
+            updateImagePreview('thumb');
+        }
+
+        function handleFormChange() {
+            const record = AdminDraft.save(getCurrentDraftKey(), readFormValues());
+            setDraftUIState(true, record ? record.savedAt : Date.now());
+            renderSidebar();
         }
 
         function toLocalDatetimeValue(isoStr) {
@@ -530,23 +564,31 @@
 
         function startCreateAnnouncement() {
             state.activeId = null;
-            document.getElementById('editor-heading').querySelector('span').textContent = '建立新公告';
+            document.getElementById('editor-heading-title').textContent = '建立新公告';
             document.getElementById('btn-delete-anno').style.display = 'none';
 
-            document.getElementById('inp-title').value = '';
-            document.getElementById('inp-category').value = 'notice';
-            document.getElementById('inp-published').checked = true;
-            document.getElementById('inp-pinned').checked = false;
-            document.getElementById('inp-starts').value = toLocalDatetimeValue(new Date().toISOString());
-            document.getElementById('inp-expires').value = '';
-            document.getElementById('inp-content').value = '';
-            document.getElementById('inp-banner').value = '';
-            document.getElementById('inp-thumb').value = '';
-            document.getElementById('inp-action-label').value = '';
-            document.getElementById('inp-action-url').value = '';
+            const savedDraft = AdminDraft.load('anno_new');
+            if (savedDraft && savedDraft.data) {
+                writeFormValues(savedDraft.data);
+                setDraftUIState(true, savedDraft.savedAt);
+                AdminToast.show('已還原未儲存的新建公告草稿', 'info');
+            } else {
+                writeFormValues({
+                    title: '',
+                    category: 'notice',
+                    is_published: true,
+                    is_pinned: false,
+                    starts_local: toLocalDatetimeValue(new Date().toISOString()),
+                    expires_local: '',
+                    content: '',
+                    banner_url: '',
+                    thumbnail_url: '',
+                    action_label: '',
+                    action_url: ''
+                });
+                setDraftUIState(false);
+            }
 
-            updateImagePreview('banner');
-            updateImagePreview('thumb');
             switchEditorView('edit');
             renderSidebar();
         }
@@ -556,25 +598,52 @@
             if (!item) return;
 
             state.activeId = id;
-            document.getElementById('editor-heading').querySelector('span').textContent = '編輯公告內容';
+            document.getElementById('editor-heading-title').textContent = '編輯公告內容';
             document.getElementById('btn-delete-anno').style.display = 'inline-flex';
 
-            document.getElementById('inp-title').value = item.title || '';
-            document.getElementById('inp-category').value = item.category || 'notice';
-            document.getElementById('inp-published').checked = Boolean(item.is_published);
-            document.getElementById('inp-pinned').checked = Boolean(item.is_pinned);
-            document.getElementById('inp-starts').value = toLocalDatetimeValue(item.starts_at || item.created_at);
-            document.getElementById('inp-expires').value = toLocalDatetimeValue(item.expires_at);
-            document.getElementById('inp-content').value = item.content || '';
-            document.getElementById('inp-banner').value = item.banner_url || '';
-            document.getElementById('inp-thumb').value = item.thumbnail_url || '';
-            document.getElementById('inp-action-label').value = item.action_label || '';
-            document.getElementById('inp-action-url').value = item.action_url || '';
+            const savedDraft = AdminDraft.load(getCurrentDraftKey());
+            if (savedDraft && savedDraft.data) {
+                writeFormValues(savedDraft.data);
+                setDraftUIState(true, savedDraft.savedAt);
+                AdminToast.show('已還原此公告的自動暫存草稿', 'info');
+            } else {
+                writeFormValues({
+                    title: item.title || '',
+                    category: item.category || 'notice',
+                    is_published: Boolean(item.is_published),
+                    is_pinned: Boolean(item.is_pinned),
+                    starts_local: toLocalDatetimeValue(item.starts_at || item.created_at),
+                    expires_local: toLocalDatetimeValue(item.expires_at),
+                    content: item.content || '',
+                    banner_url: item.banner_url || '',
+                    thumbnail_url: item.thumbnail_url || '',
+                    action_label: item.action_label || '',
+                    action_url: item.action_url || ''
+                });
+                setDraftUIState(false);
+            }
 
-            updateImagePreview('banner');
-            updateImagePreview('thumb');
             renderSidebar();
             if (state.viewMode === 'preview') renderPreview();
+        }
+
+        function discardChanges() {
+            const key = getCurrentDraftKey();
+            AdminModal.show({
+                type: 'danger',
+                title: '取消修改並還原',
+                desc: '確定要捨棄目前的編輯與本機自動暫存，還原為資料庫中的原始公告內容嗎？',
+                confirmText: '確認還原',
+                onConfirm: () => {
+                    AdminDraft.clear(key);
+                    if (state.activeId) {
+                        selectAnnouncement(state.activeId);
+                    } else {
+                        startCreateAnnouncement();
+                    }
+                    AdminToast.show('已取消修改並還原內容', 'info');
+                }
+            });
         }
 
         function updateImagePreview(type) {
@@ -593,6 +662,7 @@
         function clearCover(type) {
             document.getElementById(`inp-${type}`).value = '';
             updateImagePreview(type);
+            handleFormChange();
         }
 
         async function handleCoverUpload(e, type) {
@@ -605,6 +675,7 @@
                 const url = await AdminCore.uploadMedia(file, 'announcements');
                 document.getElementById(`inp-${type}`).value = url;
                 updateImagePreview(type);
+                handleFormChange();
                 AdminToast.show("圖片上傳成功", "success");
             } catch (err) {
                 AdminToast.show("上傳失敗：" + err.message, "error");
@@ -642,6 +713,7 @@
             textarea.focus();
             const newPos = start + prefix.length + selected.length;
             textarea.setSelectionRange(newPos, newPos);
+            handleFormChange();
         }
 
         async function saveAnnouncement() {
@@ -678,6 +750,7 @@
                     expires_at: fromLocalDatetimeValue(document.getElementById('inp-expires').value)
                 };
 
+                const oldDraftKey = getCurrentDraftKey();
                 let savedRecord = null;
                 if (state.activeId) {
                     const { data, error } = await supabase
@@ -698,6 +771,7 @@
                     savedRecord = data;
                 }
 
+                AdminDraft.clear(oldDraftKey);
                 await fetchAllAnnouncements();
                 if (savedRecord) selectAnnouncement(savedRecord.id);
                 AdminToast.show("公告已一鍵儲存並同步至資料庫", "success");
@@ -730,6 +804,7 @@
 
                         if (error) throw error;
 
+                        AdminDraft.clear(getCurrentDraftKey());
                         AdminToast.show("公告已刪除", "success");
                         await fetchAllAnnouncements();
                         startCreateAnnouncement();
@@ -793,12 +868,7 @@
             const blocks = [];
             let para = [], list = [], listType = null, quote = [];
 
-            const flushPara = () => {
-                if (para.length) {
-                    blocks.push(`<p>${inlinePreview(para.join('\n'))}</p>`);
-                    para = [];
-                }
-            };
+            const flushPara = () => { if (para.length) { blocks.push(`<p>${inlinePreview(para.join('\n'))}</p>`); para = []; } };
             const flushList = () => {
                 if (list.length) {
                     const tag = listType === 'ol' ? 'ol' : 'ul';
@@ -806,55 +876,22 @@
                     list = []; listType = null;
                 }
             };
-            const flushQuote = () => {
-                if (quote.length) {
-                    blocks.push(`<blockquote>${inlinePreview(quote.join('\n'))}</blockquote>`);
-                    quote = [];
-                }
-            };
+            const flushQuote = () => { if (quote.length) { blocks.push(`<blockquote>${inlinePreview(quote.join('\n'))}</blockquote>`); quote = []; } };
 
             lines.forEach(rawLine => {
                 const line = rawLine.trim();
                 if (!line) { flushPara(); flushList(); flushQuote(); return; }
-
                 const imgM = line.match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/);
-                if (imgM) {
-                    flushPara(); flushList(); flushQuote();
-                    blocks.push(`<img src="${AdminCore.escapeHtml(imgM[2])}" alt="${AdminCore.escapeHtml(imgM[1])}">`);
-                    return;
-                }
+                if (imgM) { flushPara(); flushList(); flushQuote(); blocks.push(`<img src="${AdminCore.escapeHtml(imgM[2])}" alt="${AdminCore.escapeHtml(imgM[1])}">`); return; }
                 const hM = line.match(/^(#{1,4})\s+(.+)$/);
-                if (hM) {
-                    flushPara(); flushList(); flushQuote();
-                    blocks.push(`<h3>${inlinePreview(hM[2])}</h3>`);
-                    return;
-                }
-                if (line.startsWith('>')) {
-                    flushPara(); flushList();
-                    quote.push(line.replace(/^>\s?/, ''));
-                    return;
-                }
+                if (hM) { flushPara(); flushList(); flushQuote(); blocks.push(`<h3>${inlinePreview(hM[2])}</h3>`); return; }
+                if (line.startsWith('>')) { flushPara(); flushList(); quote.push(line.replace(/^>\s?/, '')); return; }
                 const ulM = line.match(/^[-*]\s+(.+)$/);
-                if (ulM) {
-                    flushPara(); flushQuote();
-                    if (listType && listType !== 'ul') flushList();
-                    listType = 'ul'; list.push(ulM[1]);
-                    return;
-                }
+                if (ulM) { flushPara(); flushQuote(); if (listType && listType !== 'ul') flushList(); listType = 'ul'; list.push(ulM[1]); return; }
                 const olM = line.match(/^(\d+)\.\s+(.+)$/);
-                if (olM) {
-                    flushPara(); flushQuote();
-                    if (listType && listType !== 'ol') flushList();
-                    listType = 'ol'; list.push(olM[2]);
-                    return;
-                }
-                if (/^(---|\*\*\*|___)$/.test(line)) {
-                    flushPara(); flushList(); flushQuote();
-                    blocks.push('<hr style="border:0; border-top:1px solid #e2e8f0; margin:16px 0;">');
-                    return;
-                }
-                flushList(); flushQuote();
-                para.push(line);
+                if (olM) { flushPara(); flushQuote(); if (listType && listType !== 'ol') flushList(); listType = 'ol'; list.push(olM[2]); return; }
+                if (/^(---|\*\*\*|___)$/.test(line)) { flushPara(); flushList(); flushQuote(); blocks.push('<hr style="border:0; border-top:1px solid #e2e8f0; margin:16px 0;">'); return; }
+                flushList(); flushQuote(); para.push(line);
             });
 
             flushPara(); flushList(); flushQuote();
