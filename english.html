@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#0b76d1">
+    <title>英文教材管理｜樂知學 管理中心</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .source-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .source-bar .form-select {
+            flex: 1;
+            padding: 8px 10px;
+            font-size: 13px;
+        }
+
+        .editor-subtabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 12px 0 18px;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 20px;
+        }
+
+        .subtab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            font-size: 13px;
+            font-weight: 750;
+            transition: all var(--transition-fast);
+        }
+
+        .subtab-btn:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            background: #fff;
+        }
+
+        .subtab-btn.active {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(11, 118, 209, 0.2);
+        }
+
+        .subtab-count {
+            font-size: 11px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.08);
+        }
+        .subtab-btn.active .subtab-count {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .pane-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .pane-toolbar-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--color-text);
+        }
+
+        .items-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-editor-card {
+            background: #fafcff;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 16px;
+            transition: border-color var(--transition-fast);
+        }
+
+        .item-editor-card:hover {
+            border-color: #cbdce9;
+        }
+
+        .item-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .item-index-pill {
+            font-size: 11.5px;
+            font-weight: 850;
+            color: var(--color-primary);
+            background: var(--color-primary-light);
+            padding: 2px 9px;
+            border-radius: 6px;
+        }
+
+        .item-card-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: 1.3fr 0.8fr 1.3fr;
+            gap: 12px;
+        }
+
+        .form-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .cloze-passage-box {
+            background: #f8fafc;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+
+        .unsaved-badge {
+            display: none;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #b45309;
+            background: var(--color-warning-light);
+            border: 1px solid #fde68a;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+        .unsaved-badge.show { display: inline-flex; }
+
+        .empty-pane {
+            padding: 42px 20px;
+            text-align: center;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            background: #f8fafc;
+            color: var(--color-text-muted);
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+
+        .empty-workspace {
+            padding: 72px 24px;
+            text-align: center;
+            color: var(--color-text-muted);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 760px) {
+            .form-grid-3 { grid-template-columns: 1fr; }
+            .form-grid-4 { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body class="auth-checking" data-page="english">
+
+    <header class="admin-header" data-subtitle="英文教材管理"></header>
+
+    <main class="admin-main">
+        <section class="dna-hero-card">
+            <div class="hero-content">
+                <span class="hero-pill">英文版本與課次庫</span>
+                <h1 class="hero-title">英文教材管理中心</h1>
+                <p class="hero-desc">直接編輯單字庫、課文句對、句型翻譯與克漏字測驗，點擊儲存即可同步至資料庫。</p>
+            </div>
+            <div class="hero-actions">
+                <button type="button" class="btn btn-outline" onclick="createSourceModal()">
+                    <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    <span>新增版本</span>
+                </button>
+                <button type="button" class="btn btn-primary" onclick="startNewLesson()">
+                    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>新增課次</span>
+                </button>
+            </div>
+        </section>
+
+        <div class="split-workspace">
+            <!-- 左側版本與課次導覽 -->
+            <aside class="sidebar-list-card">
+                <div class="sidebar-list-head">
+                    <div class="source-bar">
+                        <select id="filter-source" class="form-select" onchange="renderLessonSidebar()">
+                            <option value="all">全部版本</option>
+                        </select>
+                        <button type="button" class="btn-icon" id="btn-rename-source" onclick="renameActiveSourceModal()" title="重新命名目前版本" style="display:none;">
+                            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        </button>
+                        <button type="button" class="btn-icon danger" id="btn-delete-source" onclick="deleteActiveSourceModal()" title="刪除目前版本" style="display:none;">
+                            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                    <input type="text" id="lesson-search" class="form-control" placeholder="搜尋單元或標題..." oninput="renderLessonSidebar()">
+                </div>
+                <div class="sidebar-list-body" id="lesson-list-body">
+                    <div style="padding: 32px 12px; text-align: center; color: var(--color-text-muted); font-size: 13px; font-weight: 700;">載入課程中...</div>
+                </div>
+            </aside>
+
+            <!-- 右側課程編輯區 -->
+            <section class="panel-card">
+                <div id="empty-workspace" class="empty-workspace" style="display:none;">
+                    請先從左側建立或選擇一個英文版本與課次，即可開始編輯內容。
+                </div>
+
+                <div id="lesson-editor-root">
+                    <div class="panel-heading">
+                        <h2>
+                            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                            <span id="editor-mode-label">編輯課程內容</span>
+                            <span class="unsaved-badge" id="unsaved-badge">尚未儲存變更</span>
+                        </h2>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-danger-outline btn-sm" id="btn-delete-lesson" style="display:none;" onclick="confirmDeleteLesson()">
+                                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                <span>刪除課次</span>
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" id="btn-save-lesson" onclick="saveCurrentLesson()">
+                                <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                                <span>一鍵儲存</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 基本資訊 -->
+                    <div class="form-grid-3" style="margin-bottom: 14px;">
+                        <div class="form-group">
+                            <label class="form-label" for="les-source">所屬版本</label>
+                            <select id="les-source" class="form-select" onchange="markDirty()"></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="les-unit">單元編號 (Unit)</label>
+                            <input type="text" id="les-unit" class="form-control" placeholder="例如：Lesson 1" oninput="markDirty()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="les-title">課程標題</label>
+                            <input type="text" id="les-title" class="form-control" placeholder="例如：The Power of Words" oninput="markDirty()">
+                        </div>
+                    </div>
+
+                    <div class="switch-row" style="margin-bottom: 10px;">
+                        <div>
+                            <div style="font-size: 13.5px; font-weight: 800;">公開發布此課程</div>
+                            <div class="form-hint">開啟後前台下載中心與書架將立即顯示此課次</div>
+                        </div>
+                        <label class="switch-ui">
+                            <input type="checkbox" id="les-published" checked onchange="markDirty()">
+                            <span class="switch-track"></span>
+                        </label>
+                    </div>
+
+                    <!-- 題型分頁切換 -->
+                    <div class="editor-subtabs">
+                        <button type="button" class="subtab-btn active" onclick="switchSubTab('vocab', this)">
+                            <span>單字庫</span>
+                            <span class="subtab-count" id="cnt-vocab">0</span>
+                        </button>
+                        <button type="button" class="subtab-btn" onclick="switchSubTab('textbook', this)">
+                            <span>課文句對</span>
+                            <span class="subtab-count" id="cnt-textbook">0</span>
+                        </button>
+                        <button type="button" class="subtab-btn" onclick="switchSubTab('translations', this)">
+                            <span>句型翻譯</span>
+                            <span class="subtab-count" id="cnt-trans">0</span>
+                        </button>
+                        <button type="button" class="subtab-btn" onclick="switchSubTab('cloze', this)">
+                            <span>克漏字題組</span>
+                            <span class="subtab-count" id="cnt-cloze">0</span>
+                        </button>
+                    </div>
+
+                    <!-- 分頁 1：單字庫 -->
+                    <div class="tab-pane active" id="pane-vocab">
+                        <div class="pane-toolbar">
+                            <span class="pane-toolbar-title">課次單字與片語清單</span>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="addVocabItem()">
+                                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                <span>新增單字</span>
+                            </button>
+                        </div>
+                        <div class="items-stack" id="vocab-list-root"></div>
+                    </div>
+
+                    <!-- 分頁 2：課文句對 -->
+                    <div class="tab-pane" id="pane-textbook">
+                        <div class="pane-toolbar">
+                            <span class="pane-toolbar-title">課文逐句中英對照</span>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="addSentenceItem()">
+                                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                <span>新增課文句子</span>
+                            </button>
+                        </div>
+                        <div class="items-stack" id="textbook-list-root"></div>
+                    </div>
+
+                    <!-- 分頁 3：句型翻譯 -->
+                    <div class="tab-pane" id="pane-translations">
+                        <div class="pane-toolbar">
+                            <div>
+                                <span class="pane-toolbar-title">重要翻譯測驗題庫</span>
+                                <div class="form-hint">英文答案支援替換寫法 (opt1/opt2) 與可省略字詞 [word]</div>
+                            </div>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="addTranslationItem()">
+                                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                <span>新增翻譯題</span>
+                            </button>
+                        </div>
+                        <div class="items-stack" id="translations-list-root"></div>
+                    </div>
+
+                    <!-- 分頁 4：克漏字題組 -->
+                    <div class="tab-pane" id="pane-cloze">
+                        <div class="cloze-passage-box">
+                            <div class="pane-toolbar" style="margin-bottom: 8px;">
+                                <div>
+                                    <span class="pane-toolbar-title">克漏字文章本文</span>
+                                    <div class="form-hint">反白文章內的單字後點擊右側按鈕，即可自動挖空為 {編號} 並產生題目</div>
+                                </div>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="convertSelectionToBlank()">
+                                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                                    <span>將反白文字轉為題目格</span>
+                                </button>
+                            </div>
+                            <textarea id="cloze-passage" class="form-textarea" placeholder="請輸入或貼上克漏字文章，使用 {1}、{2} 標記空格位置..." oninput="handlePassageInput(this.value)"></textarea>
+                        </div>
+
+                        <div class="pane-toolbar">
+                            <span class="pane-toolbar-title">挖空題目與選項設定</span>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="addClozeBlank()">
+                                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                <span>手動新增空格</span>
+                            </button>
+                        </div>
+                        <div class="items-stack" id="cloze-blanks-root"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/admin-core.js"></script>
+    <script>
+        const state = {
+            sources: [],
+            lessons: [],
+            activeLessonId: null,
+            activeSubTab: 'vocab',
+            isDirty: false,
+            draft: {
+                source_id: '',
+                unit_name: '',
+                title: '',
+                is_published: true,
+                vocabulary: [],
+                textbook_sentences: [],
+                translations: [],
+                cloze_data: { passage: '', blanks: [] }
+            }
+        };
+
+        const ICON_UP = `<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
+        const ICON_DOWN = `<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+        const ICON_DEL = `<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            try {
+                await AdminCore.ready();
+                await loadAllData();
+
+                const urlId = new URLSearchParams(window.location.search).get('id');
+                if (urlId && state.lessons.some(l => l.id === urlId)) {
+                    selectLesson(urlId);
+                } else if (state.lessons.length > 0) {
+                    selectLesson(state.lessons[0].id);
+                } else if (state.sources.length > 0) {
+                    startNewLesson();
+                } else {
+                    toggleWorkspaceEmpty(true);
+                }
+            } catch (err) {
+                console.error("初始化英文教材管理失敗:", err);
+            }
+        }
+
+        async function loadAllData() {
+            const { supabase } = await AdminCore.verifyWriteAccess();
+            const [srcRes, lesRes] = await Promise.all([
+                supabase.from('english_sources').select('*').order('name', { ascending: true }),
+                supabase.from('english_lessons').select('*').order('unit_name', { ascending: true })
+            ]);
+
+            if (srcRes.error) throw srcRes.error;
+            if (lesRes.error) throw lesRes.error;
+
+            state.sources = srcRes.data || [];
+            state.lessons = (lesRes.data || []).sort((a, b) =>
+                (a.unit_name || '').localeCompare(b.unit_name || '', undefined, { numeric: true })
+            );
+
+            populateSourceSelects();
+            renderLessonSidebar();
+        }
+
+        function populateSourceSelects() {
+            const filterSel = document.getElementById('filter-source');
+            const prevFilter = filterSel.value;
+            filterSel.innerHTML = '<option value="all">全部版本</option>';
+            state.sources.forEach(s => {
+                filterSel.add(new Option(s.name, s.id));
+            });
+            if (prevFilter && (prevFilter === 'all' || state.sources.some(s => s.id === prevFilter))) {
+                filterSel.value = prevFilter;
+            }
+
+            const editorSel = document.getElementById('les-source');
+            const prevEditor = editorSel.value;
+            editorSel.innerHTML = '';
+            state.sources.forEach(s => {
+                editorSel.add(new Option(s.name, s.id));
+            });
+            if (prevEditor && state.sources.some(s => s.id === prevEditor)) {
+                editorSel.value = prevEditor;
+            }
+            updateSourceButtonsVisibility();
+        }
+
+        function updateSourceButtonsVisibility() {
+            const val = document.getElementById('filter-source').value;
+            const show = val !== 'all';
+            document.getElementById('btn-rename-source').style.display = show ? 'inline-flex' : 'none';
+            document.getElementById('btn-delete-source').style.display = show ? 'inline-flex' : 'none';
+        }
+
+        function renderLessonSidebar() {
+            updateSourceButtonsVisibility();
+            const box = document.getElementById('lesson-list-body');
+            const filterSrc = document.getElementById('filter-source').value;
+            const query = (document.getElementById('lesson-search').value || '').trim().toLowerCase();
+            const srcMap = new Map(state.sources.map(s => [s.id, s.name]));
+
+            const filtered = state.lessons.filter(l => {
+                if (filterSrc !== 'all' && l.source_id !== filterSrc) return false;
+                if (query) {
+                    const text = `${l.unit_name} ${l.title} ${srcMap.get(l.source_id) || ''}`.toLowerCase();
+                    if (!text.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                box.innerHTML = `<div style="padding: 32px 12px; text-align: center; color: var(--color-text-muted); font-size: 13px; font-weight: 700;">尚無符合的課程</div>`;
+                return;
+            }
+
+            box.innerHTML = filtered.map(l => {
+                const isActive = l.id === state.activeLessonId;
+                const srcName = srcMap.get(l.source_id) || '未指定版本';
+                const vLen = Array.isArray(l.vocabulary) ? l.vocabulary.length : 0;
+                const sLen = Array.isArray(l.textbook_sentences) ? l.textbook_sentences.length : 0;
+
+                return `
+                    <div class="sidebar-item ${isActive ? 'active' : ''}" onclick="requestSelectLesson('${l.id}')">
+                        <div class="sidebar-item-title">${AdminCore.escapeHtml(l.unit_name)} · ${AdminCore.escapeHtml(l.title)}</div>
+                        <div class="sidebar-item-meta">
+                            <span>${AdminCore.escapeHtml(srcName)} · ${vLen}字 / ${sLen}句</span>
+                            <span class="badge ${l.is_published ? 'badge-success' : 'badge-muted'}">${l.is_published ? '已發布' : '草稿'}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleWorkspaceEmpty(isEmpty) {
+            document.getElementById('empty-workspace').style.display = isEmpty ? 'block' : 'none';
+            document.getElementById('lesson-editor-root').style.display = isEmpty ? 'none' : 'block';
+        }
+
+        function markDirty() {
+            state.isDirty = true;
+            document.getElementById('unsaved-badge').classList.add('show');
+        }
+
+        function clearDirty() {
+            state.isDirty = false;
+            document.getElementById('unsaved-badge').classList.remove('show');
+        }
+
+        function requestSelectLesson(id) {
+            if (id === state.activeLessonId) return;
+            if (state.isDirty) {
+                AdminModal.show({
+                    type: 'danger',
+                    title: '尚有未儲存變更',
+                    desc: '您對目前課程進行了修改但尚未儲存，切換課次將會遺失這些變更，確定要切換嗎？',
+                    confirmText: '放棄變更並切換',
+                    onConfirm: () => selectLesson(id)
+                });
+            } else {
+                selectLesson(id);
+            }
+        }
+
+        function selectLesson(id) {
+            const lesson = state.lessons.find(l => l.id === id);
+            if (!lesson) return;
+
+            toggleWorkspaceEmpty(false);
+            state.activeLessonId = id;
+            document.getElementById('editor-mode-label').textContent = '編輯課程內容';
+            document.getElementById('btn-delete-lesson').style.display = 'inline-flex';
+
+            state.draft = {
+                source_id: lesson.source_id || (state.sources[0]?.id || ''),
+                unit_name: lesson.unit_name || '',
+                title: lesson.title || '',
+                is_published: lesson.is_published !== false,
+                vocabulary: JSON.parse(JSON.stringify(Array.isArray(lesson.vocabulary) ? lesson.vocabulary : [])),
+                textbook_sentences: JSON.parse(JSON.stringify(Array.isArray(lesson.textbook_sentences) ? lesson.textbook_sentences : [])),
+                translations: JSON.parse(JSON.stringify(Array.isArray(lesson.translations) ? lesson.translations : [])),
+                cloze_data: {
+                    passage: lesson.cloze_data?.passage || '',
+                    blanks: JSON.parse(JSON.stringify(Array.isArray(lesson.cloze_data?.blanks) ? lesson.cloze_data.blanks : []))
+                }
+            };
+
+            applyDraftToEditor();
+            clearDirty();
+            renderLessonSidebar();
+        }
+
+        function startNewLesson() {
+            if (state.sources.length === 0) {
+                AdminModal.show({
+                    title: '請先建立教材版本',
+                    desc: '新增課程前，請先點擊上方「新增版本」建立至少一個教材版本（例如：龍騰 B1）。',
+                    showCancel: false
+                });
+                return;
+            }
+
+            const proceed = () => {
+                toggleWorkspaceEmpty(false);
+                state.activeLessonId = null;
+                document.getElementById('editor-mode-label').textContent = '建立新課次';
+                document.getElementById('btn-delete-lesson').style.display = 'none';
+
+                const filterSrc = document.getElementById('filter-source').value;
+                state.draft = {
+                    source_id: filterSrc !== 'all' ? filterSrc : state.sources[0].id,
+                    unit_name: '',
+                    title: '',
+                    is_published: true,
+                    vocabulary: [],
+                    textbook_sentences: [],
+                    translations: [],
+                    cloze_data: { passage: '', blanks: [] }
+                };
+
+                applyDraftToEditor();
+                clearDirty();
+                renderLessonSidebar();
+            };
+
+            if (state.isDirty) {
+                AdminModal.show({
+                    type: 'danger',
+                    title: '尚有未儲存變更',
+                    desc: '確定要放棄目前的未儲存變更並建立新課次嗎？',
+                    confirmText: '確認放棄',
+                    onConfirm: proceed
+                });
+            } else {
+                proceed();
+            }
+        }
+
+        function applyDraftToEditor() {
+            document.getElementById('les-source').value = state.draft.source_id;
+            document.getElementById('les-unit').value = state.draft.unit_name;
+            document.getElementById('les-title').value = state.draft.title;
+            document.getElementById('les-published').checked = state.draft.is_published;
+            document.getElementById('cloze-passage').value = state.draft.cloze_data.passage;
+
+            renderVocabPane();
+            renderTextbookPane();
+            renderTranslationsPane();
+            renderClozeBlanksPane();
+            updateCounts();
+        }
+
+        function updateCounts() {
+            document.getElementById('cnt-vocab').textContent = state.draft.vocabulary.length;
+            document.getElementById('cnt-textbook').textContent = state.draft.textbook_sentences.length;
+            document.getElementById('cnt-trans').textContent = state.draft.translations.length;
+            document.getElementById('cnt-cloze').textContent = state.draft.cloze_data.blanks.length;
+        }
+
+        function switchSubTab(tab, btn) {
+            state.activeSubTab = tab;
+            document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById(`pane-${tab}`).classList.add('active');
+        }
+
+        // =========================================================
+        // 1. 單字庫視覺化編輯
+        // =========================================================
+        function renderVocabPane() {
+            const root = document.getElementById('vocab-list-root');
+            if (state.draft.vocabulary.length === 0) {
+                root.innerHTML = `<div class="empty-pane">尚無單字資料，點擊右上角「新增單字」開始建立。</div>`;
+                return;
+            }
+
+            root.innerHTML = state.draft.vocabulary.map((v, idx) => `
+                <div class="item-editor-card">
+                    <div class="item-card-head">
+                        <span class="item-index-pill">單字 #${idx + 1}</span>
+                        <div class="item-card-controls">
+                            <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:750; margin-right:8px; cursor:pointer;">
+                                <input type="checkbox" ${v.is_phrase ? 'checked' : ''} onchange="updateVocabField(${idx}, 'is_phrase', this.checked)">
+                                <span>片語題型</span>
+                            </label>
+                            <button type="button" class="btn-icon" onclick="moveItem('vocabulary', ${idx}, -1)" title="上移">${ICON_UP}</button>
+                            <button type="button" class="btn-icon" onclick="moveItem('vocabulary', ${idx}, 1)" title="下移">${ICON_DOWN}</button>
+                            <button type="button" class="btn-icon danger" onclick="removeItem('vocabulary', ${idx})" title="移除">${ICON_DEL}</button>
+                        </div>
+                    </div>
+                    <div class="form-grid-3" style="margin-bottom: 10px;">
+                        <div class="form-group">
+                            <label class="form-label">英文單字 / 片語</label>
+                            <input type="text" class="form-control" value="${AdminCore.escapeHtml(v.word || '')}" oninput="updateVocabField(${idx}, 'word', this.value)" placeholder="例：inspire">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">詞性</label>
+                            <input type="text" class="form-control" value="${AdminCore.escapeHtml(v.pos || '')}" oninput="updateVocabField(${idx}, 'pos', this.value)" placeholder="例：vt. / phr.">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">中文釋義</label>
+                            <input type="text" class="form-control" value="${AdminCore.escapeHtml(v.chinese || '')}" oninput="updateVocabField(${idx}, 'chinese', this.value)" placeholder="例：激勵；鼓舞">
+                        </div>
+                    </div>
+                    <div class="form-grid-2" style="margin-bottom: 10px;">
+                        <div class="form-group">
+                            <label class="form-label">用法補充說明 (選填)</label>
+                            <input type="text" class="form-control" value="${AdminCore.escapeHtml(v.desc || '')}" oninput="updateVocabField(${idx}, 'desc', this.value)" placeholder="搭配詞或文法補充">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">拼字指定標準答案 (選填)</label>
+                            <input type="text" class="form-control" value="${AdminCore.escapeHtml(v.standard_ans || '')}" oninput="updateVocabField(${idx}, 'standard_ans', this.value)" placeholder="片語拼字揭曉時顯示之完整寫法">
+                        </div>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">英文例句 (選填)</label>
+                            <input type="text" class="form-control" value="${AdminCore.escapeHtml(v.sentence_en || '')}" oninput="updateVocabField(${idx}, 'sentence_en', this.value)">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">例句中文翻譯 (選填)</label>
+                            <input type="text" class="form-control" value="${AdminCore.escapeHtml(v.sentence_ch || '')}" oninput="updateVocabField(${idx}, 'sentence_ch', this.value)">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addVocabItem() {
+            state.draft.vocabulary.push({
+                word: '', pos: '', chinese: '', is_phrase: false,
+                desc: '', sentence_en: '', sentence_ch: '', standard_ans: ''
+            });
+            markDirty();
+            updateCounts();
+            renderVocabPane();
+        }
+
+        function updateVocabField(idx, field, value) {
+            if (!state.draft.vocabulary[idx]) return;
+            state.draft.vocabulary[idx][field] = value;
+            markDirty();
+        }
+
+        // =========================================================
+        // 2. 課文句對視覺化編輯
+        // =========================================================
+        function renderTextbookPane() {
+            const root = document.getElementById('textbook-list-root');
+            if (state.draft.textbook_sentences.length === 0) {
+                root.innerHTML = `<div class="empty-pane">尚無課文句子，點擊右上角「新增課文句子」開始建立。</div>`;
+                return;
+            }
+
+            root.innerHTML = state.draft.textbook_sentences.map((s, idx) => `
+                <div class="item-editor-card">
+                    <div class="item-card-head">
+                        <span class="item-index-pill">第 ${idx + 1} 句</span>
+                        <div class="item-card-controls">
+                            <button type="button" class="btn-icon" onclick="moveItem('textbook_sentences', ${idx}, -1)" title="上移">${ICON_UP}</button>
+                            <button type="button" class="btn-icon" onclick="moveItem('textbook_sentences', ${idx}, 1)" title="下移">${ICON_DOWN}</button>
+                            <button type="button" class="btn-icon danger" onclick="removeItem('textbook_sentences', ${idx})" title="移除">${ICON_DEL}</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">英文原句</label>
+                        <input type="text" class="form-control" value="${AdminCore.escapeHtml(s.en || '')}" oninput="updateSentenceField('textbook_sentences', ${idx}, 'en', this.value)" placeholder="輸入英文課文原句">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">中文翻譯</label>
+                        <input type="text" class="form-control" value="${AdminCore.escapeHtml(s.ch || '')}" oninput="updateSentenceField('textbook_sentences', ${idx}, 'ch', this.value)" placeholder="輸入對應中文翻譯">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addSentenceItem() {
+            state.draft.textbook_sentences.push({ en: '', ch: '' });
+            markDirty();
+            updateCounts();
+            renderTextbookPane();
+        }
+
+        // =========================================================
+        // 3. 翻譯題庫視覺化編輯
+        // =========================================================
+        function renderTranslationsPane() {
+            const root = document.getElementById('translations-list-root');
+            if (state.draft.translations.length === 0) {
+                root.innerHTML = `<div class="empty-pane">尚無翻譯題目，點擊右上角「新增翻譯題」開始建立。</div>`;
+                return;
+            }
+
+            root.innerHTML = state.draft.translations.map((t, idx) => `
+                <div class="item-editor-card">
+                    <div class="item-card-head">
+                        <span class="item-index-pill">翻譯題 #${idx + 1}</span>
+                        <div class="item-card-controls">
+                            <button type="button" class="btn-icon" onclick="moveItem('translations', ${idx}, -1)" title="上移">${ICON_UP}</button>
+                            <button type="button" class="btn-icon" onclick="moveItem('translations', ${idx}, 1)" title="下移">${ICON_DOWN}</button>
+                            <button type="button" class="btn-icon danger" onclick="removeItem('translations', ${idx})" title="移除">${ICON_DEL}</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">中文題目</label>
+                        <input type="text" class="form-control" value="${AdminCore.escapeHtml(t.ch || '')}" oninput="updateSentenceField('translations', ${idx}, 'ch', this.value)" placeholder="輸入測驗題目中文">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">英文參考答案</label>
+                        <input type="text" class="form-control" value="${AdminCore.escapeHtml(t.en || '')}" oninput="updateSentenceField('translations', ${idx}, 'en', this.value)" placeholder="例：He (often/usually) helps [his] friends.">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addTranslationItem() {
+            state.draft.translations.push({ ch: '', en: '' });
+            markDirty();
+            updateCounts();
+            renderTranslationsPane();
+        }
+
+        function updateSentenceField(arrName, idx, field, val) {
+            if (!state.draft[arrName][idx]) return;
+            state.draft[arrName][idx][field] = val;
+            markDirty();
+        }
+
+        // =========================================================
+        // 4. 克漏字智慧標記與編輯
+        // =========================================================
+        function handlePassageInput(val) {
+            state.draft.cloze_data.passage = val;
+            markDirty();
+        }
+
+        function convertSelectionToBlank() {
+            const ta = document.getElementById('cloze-passage');
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            const selected = ta.value.substring(start, end).trim();
+
+            if (!selected) {
+                AdminModal.show({
+                    title: '請先反白文字',
+                    desc: '請先在上方「克漏字文章本文」框中用滑鼠反白選取要設為空格的單字。',
+                    showCancel: false
+                });
+                return;
+            }
+
+            const existingIds = state.draft.cloze_data.blanks.map(b => Number(b.id) || 0);
+            const nextId = existingIds.length > 0 ? Math.max(...existingIds) + 1 : 1;
+
+            const rawSelected = ta.value.substring(start, end);
+            const leadingSpace = rawSelected.match(/^\s*/)[0];
+            const trailingSpace = rawSelected.match(/\s*$/)[0];
+
+            ta.value = ta.value.substring(0, start) + leadingSpace + `{${nextId}}` + trailingSpace + ta.value.substring(end);
+            state.draft.cloze_data.passage = ta.value;
+
+            state.draft.cloze_data.blanks.push({
+                id: nextId,
+                answer: selected,
+                options: [selected, '', '', '']
+            });
+
+            markDirty();
+            updateCounts();
+            renderClozeBlanksPane();
+            AdminToast.show(`已建立空格 {${nextId}}：${selected}`, "success");
+        }
+
+        function renderClozeBlanksPane() {
+            const root = document.getElementById('cloze-blanks-root');
+            const blanks = state.draft.cloze_data.blanks;
+
+            if (blanks.length === 0) {
+                root.innerHTML = `<div class="empty-pane">尚無克漏字空格，可在上方反白單字轉為題目格，或點擊「手動新增空格」。</div>`;
+                return;
+            }
+
+            root.innerHTML = blanks.map((b, idx) => {
+                const opts = Array.isArray(b.options) ? b.options : [];
+                const distractors = opts.filter(o => o !== b.answer);
+                const d1 = distractors[0] || '';
+                const d2 = distractors[1] || '';
+                const d3 = distractors[2] || '';
+
+                return `
+                    <div class="item-editor-card">
+                        <div class="item-card-head">
+                            <span class="item-index-pill">空格 {${AdminCore.escapeHtml(b.id)}}</span>
+                            <div class="item-card-controls">
+                                <button type="button" class="btn-icon danger" onclick="removeClozeBlank(${idx})" title="移除空格">${ICON_DEL}</button>
+                            </div>
+                        </div>
+                        <div class="form-grid-4">
+                            <div class="form-group">
+                                <label class="form-label">正確答案 (自動加入選項)</label>
+                                <input type="text" class="form-control" value="${AdminCore.escapeHtml(b.answer || '')}" oninput="updateClozeBlank(${idx}, 'answer', this.value)" placeholder="正解">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">干擾選項 1</label>
+                                <input type="text" class="form-control" value="${AdminCore.escapeHtml(d1)}" oninput="updateClozeBlank(${idx}, 'd1', this.value)" placeholder="干擾項">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">干擾選項 2</label>
+                                <input type="text" class="form-control" value="${AdminCore.escapeHtml(d2)}" oninput="updateClozeBlank(${idx}, 'd2', this.value)" placeholder="干擾項">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">干擾選項 3</label>
+                                <input type="text" class="form-control" value="${AdminCore.escapeHtml(d3)}" oninput="updateClozeBlank(${idx}, 'd3', this.value)" placeholder="干擾項">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addClozeBlank() {
+            const existingIds = state.draft.cloze_data.blanks.map(b => Number(b.id) || 0);
+            const nextId = existingIds.length > 0 ? Math.max(...existingIds) + 1 : 1;
+            state.draft.cloze_data.blanks.push({ id: nextId, answer: '', options: [] });
+            markDirty();
+            updateCounts();
+            renderClozeBlanksPane();
+        }
+
+        function updateClozeBlank(idx, key, val) {
+            const blank = state.draft.cloze_data.blanks[idx];
+            if (!blank) return;
+
+            const oldAns = blank.answer || '';
+            const oldDistractors = (blank.options || []).filter(o => o !== oldAns);
+            const dist = [oldDistractors[0] || '', oldDistractors[1] || '', oldDistractors[2] || ''];
+
+            if (key === 'answer') blank.answer = val;
+            else if (key === 'd1') dist[0] = val;
+            else if (key === 'd2') dist[1] = val;
+            else if (key === 'd3') dist[2] = val;
+
+            blank.options = [blank.answer, ...dist].filter(x => x && x.trim().length > 0);
+            markDirty();
+        }
+
+        function removeClozeBlank(idx) {
+            state.draft.cloze_data.blanks.splice(idx, 1);
+            markDirty();
+            updateCounts();
+            renderClozeBlanksPane();
+        }
+
+        // =========================================================
+        // 陣列排序與移除輔助
+        // =========================================================
+        function moveItem(arrName, idx, dir) {
+            const arr = state.draft[arrName];
+            const target = idx + dir;
+            if (!arr || target < 0 || target >= arr.length) return;
+            [arr[idx], arr[target]] = [arr[target], arr[idx]];
+            markDirty();
+            if (arrName === 'vocabulary') renderVocabPane();
+            else if (arrName === 'textbook_sentences') renderTextbookPane();
+            else if (arrName === 'translations') renderTranslationsPane();
+        }
+
+        function removeItem(arrName, idx) {
+            state.draft[arrName].splice(idx, 1);
+            markDirty();
+            updateCounts();
+            if (arrName === 'vocabulary') renderVocabPane();
+            else if (arrName === 'textbook_sentences') renderTextbookPane();
+            else if (arrName === 'translations') renderTranslationsPane();
+        }
+
+        // =========================================================
+        // 課次 CRUD (Supabase 寫入)
+        // =========================================================
+        async function saveCurrentLesson() {
+            const sourceId = document.getElementById('les-source').value;
+            const unitName = document.getElementById('les-unit').value.trim();
+            const title = document.getElementById('les-title').value.trim();
+
+            if (!sourceId || !unitName || !title) {
+                AdminModal.show({
+                    title: '基本資訊未完整',
+                    desc: '所屬版本、單元編號與課程標題為必填項目，請填寫後再儲存。',
+                    showCancel: false
+                });
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-lesson');
+            btn.disabled = true;
+            btn.querySelector('span').textContent = '儲存中...';
+
+            try {
+                const { supabase } = await AdminCore.verifyWriteAccess();
+                const matchedSource = state.sources.find(s => s.id === sourceId);
+
+                const cleanVocab = state.draft.vocabulary
+                    .filter(v => (v.word || '').trim() || (v.chinese || '').trim())
+                    .map(v => ({
+                        word: (v.word || '').trim(),
+                        pos: (v.pos || '').trim(),
+                        chinese: (v.chinese || '').trim(),
+                        is_phrase: Boolean(v.is_phrase),
+                        desc: (v.desc || '').trim(),
+                        sentence_en: (v.sentence_en || '').trim(),
+                        sentence_ch: (v.sentence_ch || '').trim(),
+                        standard_ans: (v.standard_ans || '').trim()
+                    }));
+
+                const cleanSentences = state.draft.textbook_sentences
+                    .filter(s => (s.en || '').trim())
+                    .map(s => ({ en: s.en.trim(), ch: (s.ch || '').trim() }));
+
+                const cleanTranslations = state.draft.translations
+                    .filter(t => (t.ch || '').trim() && (t.en || '').trim())
+                    .map(t => ({ ch: t.ch.trim(), en: t.en.trim() }));
+
+                const cleanClozeBlanks = state.draft.cloze_data.blanks
+                    .filter(b => (b.answer || '').trim())
+                    .map(b => {
+                        const ans = b.answer.trim();
+                        const opts = Array.from(new Set([ans, ...(b.options || []).map(o => o.trim()).filter(Boolean)]));
+                        return { id: Number(b.id), answer: ans, options: opts };
+                    });
+
+                const cleanCloze = state.draft.cloze_data.passage.trim()
+                    ? { passage: state.draft.cloze_data.passage.trim(), blanks: cleanClozeBlanks }
+                    : {};
+
+                const payload = {
+                    source_id: sourceId,
+                    source_code: matchedSource ? matchedSource.code : null,
+                    unit_name: unitName,
+                    title: title,
+                    vocabulary: cleanVocab,
+                    textbook_sentences: cleanSentences,
+                    translations: cleanTranslations,
+                    cloze_data: cleanCloze,
+                    is_published: document.getElementById('les-published').checked,
+                    updated_at: new Date().toISOString()
+                };
+
+                let savedRecord = null;
+                if (state.activeLessonId) {
+                    const { data, error } = await supabase
+                        .from('english_lessons')
+                        .update(payload)
+                        .eq('id', state.activeLessonId)
+                        .select()
+                        .single();
+                    if (error) throw error;
+                    savedRecord = data;
+                } else {
+                    payload.code = AdminCore.generateCode('en_les', unitName);
+                    const { data, error } = await supabase
+                        .from('english_lessons')
+                        .insert([payload])
+                        .select()
+                        .single();
+                    if (error) throw error;
+                    savedRecord = data;
+                }
+
+                await loadAllData();
+                if (savedRecord) selectLesson(savedRecord.id);
+                AdminToast.show("英文課程內容已成功儲存", "success");
+
+            } catch (err) {
+                console.error("儲存英文課程失敗:", err);
+                AdminToast.show("儲存失敗：" + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.querySelector('span').textContent = '一鍵儲存';
+            }
+        }
+
+        function confirmDeleteLesson() {
+            if (!state.activeLessonId) return;
+            const current = state.lessons.find(l => l.id === state.activeLessonId);
+
+            AdminModal.show({
+                type: 'danger',
+                title: '刪除課次',
+                desc: `確定要永久刪除課程「<strong>${AdminCore.escapeHtml(current?.unit_name || '')} ${AdminCore.escapeHtml(current?.title || '')}</strong>」嗎？`,
+                confirmText: '確認刪除',
+                onConfirm: async () => {
+                    try {
+                        const { supabase } = await AdminCore.verifyWriteAccess();
+                        const { error } = await supabase
+                            .from('english_lessons')
+                            .delete()
+                            .eq('id', state.activeLessonId);
+                        if (error) throw error;
+
+                        clearDirty();
+                        state.activeLessonId = null;
+                        AdminToast.show("課次已刪除", "success");
+                        await loadAllData();
+
+                        if (state.lessons.length > 0) selectLesson(state.lessons[0].id);
+                        else if (state.sources.length > 0) startNewLesson();
+                        else toggleWorkspaceEmpty(true);
+                    } catch (err) {
+                        AdminToast.show("刪除失敗：" + err.message, "error");
+                    }
+                }
+            });
+        }
+
+        // =========================================================
+        // 版本 CRUD (含高風險輸入確認鎖)
+        // =========================================================
+        function createSourceModal() {
+            AdminModal.show({
+                type: 'prompt',
+                title: '新增英文教材版本',
+                desc: '請輸入教材版本名稱（例如：龍騰 B1、翰林 B2）：',
+                placeholder: '版本名稱',
+                confirmText: '建立版本',
+                onConfirm: async (name) => {
+                    const cleanName = (name || '').trim();
+                    if (!cleanName) return;
+                    try {
+                        const { supabase } = await AdminCore.verifyWriteAccess();
+                        const { data, error } = await supabase
+                            .from('english_sources')
+                            .insert([{ name: cleanName, code: AdminCore.generateCode('en_src', cleanName) }])
+                            .select()
+                            .single();
+                        if (error) throw error;
+
+                        await loadAllData();
+                        document.getElementById('filter-source').value = data.id;
+                        renderLessonSidebar();
+                        if (!state.activeLessonId) startNewLesson();
+                        AdminToast.show(`已新增版本「${cleanName}」`, "success");
+                    } catch (err) {
+                        AdminToast.show("建立版本失敗：" + err.message, "error");
+                    }
+                }
+            });
+        }
+
+        function renameActiveSourceModal() {
+            const srcId = document.getElementById('filter-source').value;
+            const src = state.sources.find(s => s.id === srcId);
+            if (!src) return;
+
+            AdminModal.show({
+                type: 'prompt',
+                title: '重新命名版本',
+                desc: '請輸入新的版本顯示名稱：',
+                defaultVal: src.name,
+                confirmText: '確認修改',
+                onConfirm: async (newName) => {
+                    const cleanName = (newName || '').trim();
+                    if (!cleanName || cleanName === src.name) return;
+                    try {
+                        const { supabase } = await AdminCore.verifyWriteAccess();
+                        const { error } = await supabase
+                            .from('english_sources')
+                            .update({ name: cleanName })
+                            .eq('id', src.id);
+                        if (error) throw error;
+
+                        await loadAllData();
+                        document.getElementById('filter-source').value = src.id;
+                        renderLessonSidebar();
+                        AdminToast.show("版本名稱已更新", "success");
+                    } catch (err) {
+                        AdminToast.show("修改失敗：" + err.message, "error");
+                    }
+                }
+            });
+        }
+
+        function deleteActiveSourceModal() {
+            const srcId = document.getElementById('filter-source').value;
+            const src = state.sources.find(s => s.id === srcId);
+            if (!src) return;
+
+            const lessonCount = state.lessons.filter(l => l.source_id === src.id).length;
+
+            AdminModal.show({
+                type: 'danger',
+                title: '高風險刪除確認',
+                desc: `刪除版本「<strong>${AdminCore.escapeHtml(src.name)}</strong>」將會連帶刪除底下 <strong>${lessonCount}</strong> 門課程且無法復原。<br>為防止誤觸，請輸入完整版本名稱以解鎖刪除：`,
+                requireMatchText: src.name,
+                confirmText: '永久刪除版本',
+                onConfirm: async () => {
+                    try {
+                        const { supabase } = await AdminCore.verifyWriteAccess();
+                        const { error } = await supabase
+                            .from('english_sources')
+                            .delete()
+                            .eq('id', src.id);
+                        if (error) throw error;
+
+                        clearDirty();
+                        state.activeLessonId = null;
+                        document.getElementById('filter-source').value = 'all';
+                        AdminToast.show(`已刪除版本「${src.name}」`, "success");
+                        await loadAllData();
+
+                        if (state.lessons.length > 0) selectLesson(state.lessons[0].id);
+                        else toggleWorkspaceEmpty(true);
+                    } catch (err) {
+                        AdminToast.show("刪除失敗：" + err.message, "error");
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

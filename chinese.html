@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#0b76d1">
+    <title>國文教材管理｜樂知學 管理中心</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .source-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .source-bar .form-select {
+            flex: 1;
+            padding: 8px 10px;
+            font-size: 13px;
+        }
+
+        .editor-subtabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 12px 0 18px;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 20px;
+        }
+
+        .subtab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--color-border);
+            background: #f8fafc;
+            color: var(--color-text-secondary);
+            font-size: 13px;
+            font-weight: 750;
+            transition: all var(--transition-fast);
+        }
+
+        .subtab-btn:hover {
+            border-color: var(--color-cn);
+            color: var(--color-cn);
+            background: #fff;
+        }
+
+        .subtab-btn.active {
+            background: var(--color-cn);
+            border-color: var(--color-cn);
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(209, 106, 93, 0.22);
+        }
+
+        .subtab-count {
+            font-size: 11px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.08);
+        }
+        .subtab-btn.active .subtab-count {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .pane-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .pane-toolbar-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--color-text);
+        }
+
+        .items-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-editor-card {
+            background: #fdfbfb;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 16px;
+            transition: border-color var(--transition-fast);
+        }
+
+        .item-editor-card:hover {
+            border-color: var(--color-cn-border);
+        }
+
+        .item-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f1f5f9;
+            flex-wrap: wrap;
+        }
+
+        .item-index-pill {
+            font-size: 11.5px;
+            font-weight: 850;
+            color: var(--color-cn);
+            background: var(--color-cn-light);
+            padding: 2px 9px;
+            border-radius: 6px;
+        }
+
+        .item-card-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mini-helper-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+
+        .btn-syntax-helper {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            font-size: 11.5px;
+            font-weight: 750;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-syntax-helper:hover {
+            border-color: var(--color-cn);
+            color: var(--color-cn);
+            background: var(--color-cn-light);
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: 1.2fr 0.9fr 1.4fr;
+            gap: 12px;
+        }
+
+        .upload-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upload-row .form-control { flex: 1; }
+
+        .img-preview-box {
+            margin-top: 8px;
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            background: #f8fafc;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .img-preview-box.show { display: flex; }
+        .img-preview-box img {
+            height: 58px;
+            max-width: 140px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--color-border);
+        }
+
+        .md-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+            padding: 8px 10px;
+            background: #f8fafc;
+            border: 1.5px solid var(--color-border);
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .md-tool-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 9px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            font-weight: 750;
+            transition: all var(--transition-fast);
+        }
+
+        .md-tool-btn:hover {
+            background: #fff;
+            border-color: var(--color-border);
+            color: var(--color-cn);
+        }
+
+        .md-tool-btn svg {
+            width: 14px !important;
+            height: 14px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+        }
+
+        .md-textarea-attached {
+            border-radius: 0 0 10px 10px !important;
+            min-height: 280px;
+        }
+
+        .unsaved-badge {
+            display: none;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #b45309;
+            background: var(--color-warning-light);
+            border: 1px solid #fde68a;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+        .unsaved-badge.show { display: inline-flex; }
+
+        .empty-pane {
+            padding: 42px 20px;
+            text-align: center;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            background: #f8fafc;
+            color: var(--color-text-muted);
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+
+        .empty-workspace {
+            padding: 72px 24px;
+            text-align: center;
+            color: var(--color-text-muted);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .sidebar-item.active {
+            background: var(--color-cn-light);
+            border-color: var(--color-cn-border);
+        }
+        .sidebar-item.active .sidebar-item-title {
+            color: var(--color-cn-dark);
+        }
+
+        @media (max-width: 760px) {
+            .form-grid-3 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="auth-checking" data-page="chinese">
+
+    <header class="admin-header" data-subtitle="國文教材管理"></header>
+
+    <main class="admin-main">
+        <section class="dna-hero-card theme-cn">
+            <div class="hero-content">
+                <span class="hero-pill">國文版本與經典庫</span>
+                <h1 class="hero-title">國文教材管理中心</h1>
+                <p class="hero-desc">直接編輯國文課文、白話語譯、註釋編號、作者履歷與深度賞析，一鍵同步至資料庫。</p>
+            </div>
+            <div class="hero-actions">
+                <button type="button" class="btn btn-outline" onclick="createSourceModal()">
+                    <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    <span>新增版本</span>
+                </button>
+                <button type="button" class="btn btn-cn" onclick="startNewLesson()">
+                    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>新增課次</span>
+                </button>
+            </div>
+        </section>
+
+        <div class="split-workspace">
+            <!-- 左側版本與課次清單 -->
+            <aside class="sidebar-list-card">
+                <div class="sidebar-list-head">
+                    <div class="source-bar">
+                        <select id="filter-source" class="form-select" onchange="renderLessonSidebar()">
+                            <option value="all">全部版本</option>
+                        </select>
+                        <button type="button" class="btn-icon" id="btn-rename-source" onclick="renameActiveSourceModal()" title="重新命名目前版本" style="display:none;">
+                            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        </button>
+                        <button type="button" class="btn-icon danger" id="btn-delete-source" onclick="deleteActiveSourceModal()" title="刪除目前版本" style="display:none;">
+                            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                    <input type="text" id="lesson-search" class="form-control" placeholder="搜尋課次或篇名..." oninput="renderLessonSidebar()">
+                </div>
+                <div class="sidebar-list-body" id="lesson-list-body">
+                    <div style="padding: 32px 12px; text-align: center; color: var(--color-text-muted); font-size: 13px; font-weight: 700;">載入課次中...</div>
+                </div>
+            </aside>
+
+            <!-- 右側編輯工作區 -->
+            <section class="panel-card">
+                <div id="empty-workspace" class="empty-workspace" style="display:none;">
+                    請先從左側建立或選擇一個國文版本與課次，即可開始編輯內容。
+                </div>
+
+                <div id="lesson-editor-root">
+                    <div class="panel-heading">
+                        <h2>
+                            <svg viewBox="0 0 24 24" style="stroke: var(--color-cn);"><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                            <span id="editor-mode-label">編輯國文課次</span>
+                            <span class="unsaved-badge" id="unsaved-badge">尚未儲存變更</span>
+                        </h2>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-danger-outline btn-sm" id="btn-delete-lesson" style="display:none;" onclick="confirmDeleteLesson()">
+                                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                <span>刪除課次</span>
+                            </button>
+                            <button type="button" class="btn btn-cn btn-sm" id="btn-save-lesson" onclick="saveCurrentLesson()">
+                                <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                                <span>一鍵儲存</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 基本資訊 -->
+                    <div class="form-grid-3" style="margin-bottom: 14px;">
+                        <div class="form-group">
+                            <label class="form-label" for="les-source">所屬版本</label>
+                            <select id="les-source" class="form-select" onchange="markDirty()"></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="les-unit">課次單元 (Unit)</label>
+                            <input type="text" id="les-unit" class="form-control" placeholder="例如：第一課" oninput="markDirty()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="les-title">篇名標題</label>
+                            <input type="text" id="les-title" class="form-control" placeholder="例如：桃花源記" oninput="markDirty()">
+                        </div>
+                    </div>
+
+                    <div class="switch-row" style="margin-bottom: 10px;">
+                        <div>
+                            <div style="font-size: 13.5px; font-weight: 800;">公開發布此課次</div>
+                            <div class="form-hint">開啟後前台國文下載中心與書架將立即顯示此課次</div>
+                        </div>
+                        <label class="switch-ui">
+                            <input type="checkbox" id="les-published" checked onchange="markDirty()">
+                            <span class="switch-track"></span>
+                        </label>
+                    </div>
+
+                    <!-- 四大內容分頁 -->
+                    <div class="editor-subtabs">
+                        <button type="button" class="subtab-btn active" onclick="switchSubTab('content', this)">
+                            <span>課文與語譯</span>
+                            <span class="subtab-count" id="cnt-content">0</span>
+                        </button>
+                        <button type="button" class="subtab-btn" onclick="switchSubTab('annotations', this)">
+                            <span>字詞註釋</span>
+                            <span class="subtab-count" id="cnt-anno">0</span>
+                        </button>
+                        <button type="button" class="subtab-btn" onclick="switchSubTab('author', this)">
+                            <span>作者介紹</span>
+                        </button>
+                        <button type="button" class="subtab-btn" onclick="switchSubTab('appreciation', this)">
+                            <span>課文賞析</span>
+                        </button>
+                    </div>
+
+                    <!-- 分頁 1：課文與語譯 -->
+                    <div class="tab-pane active" id="pane-content">
+                        <div class="pane-toolbar">
+                            <div>
+                                <span class="pane-toolbar-title">課文段落與白話翻譯</span>
+                                <div class="form-hint">原文支援 [詞語|編號] 連結註釋，以及 [漢字|注音] 標示破音字讀音</div>
+                            </div>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="addContentParagraph()">
+                                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                <span>新增段落</span>
+                            </button>
+                        </div>
+                        <div class="items-stack" id="content-list-root"></div>
+                    </div>
+
+                    <!-- 分頁 2：字詞註釋 -->
+                    <div class="tab-pane" id="pane-annotations">
+                        <div class="pane-toolbar">
+                            <div>
+                                <span class="pane-toolbar-title">課文註釋清單</span>
+                                <div class="form-hint">編號會與課文中的 [詞語|編號] 對應，點擊課文詞彙即可彈出此釋義</div>
+                            </div>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="addAnnotationItem()">
+                                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                <span>新增註釋</span>
+                            </button>
+                        </div>
+                        <input type="file" id="file-anno-img" style="display:none;" accept="image/*" onchange="handleAnnoImageUpload(event)">
+                        <div class="items-stack" id="annotations-list-root"></div>
+                    </div>
+
+                    <!-- 分頁 3：作者介紹 -->
+                    <div class="tab-pane" id="pane-author">
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="auth-name">作家姓名</label>
+                                <input type="text" id="auth-name" class="form-control" placeholder="例如：陶淵明" oninput="updateAuthorField('author_name', this.value)">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="auth-img">肖像圖片網址 (選填)</label>
+                                <div class="upload-row">
+                                    <input type="url" id="auth-img" class="form-control" placeholder="貼上網址或點擊上傳" oninput="updateAuthorImg(this.value)">
+                                    <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('file-author-img').click()">上傳</button>
+                                    <input type="file" id="file-author-img" style="display:none;" accept="image/*" onchange="handleAuthorImgUpload(event)">
+                                </div>
+                                <div class="img-preview-box" id="preview-box-author">
+                                    <img id="preview-img-author" src="" alt="作者肖像預覽">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="clearAuthorImg()">移除</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2" style="margin-bottom: 16px;">
+                            <div class="switch-row">
+                                <div>
+                                    <div style="font-size: 13px; font-weight: 800;">顯示肖像外框</div>
+                                    <div class="form-hint">為圖片加上純淨陰影邊框</div>
+                                </div>
+                                <label class="switch-ui">
+                                    <input type="checkbox" id="auth-border" checked onchange="updateAuthorField('author_img_border', this.checked)">
+                                    <span class="switch-track"></span>
+                                </label>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" for="auth-bg">圖片底色樣式</label>
+                                <select id="auth-bg" class="form-select" onchange="updateAuthorField('author_img_bg', this.value)">
+                                    <option value="white">純白相框背景 (white)</option>
+                                    <option value="transparent">透明無底框 (transparent)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="pane-toolbar" style="margin-top: 10px;">
+                            <span class="pane-toolbar-title">結構化履歷卡片 (朝代、字號、代表作等)</span>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="addAuthorDetail()">
+                                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                <span>新增履歷欄位</span>
+                            </button>
+                        </div>
+                        <div class="items-stack" id="author-details-root" style="margin-bottom: 18px;"></div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="auth-intro">
+                                <span>作家生平與文學成就</span>
+                                <span class="form-hint">支援 **粗體**、==螢光==、[漢字|注音]</span>
+                            </label>
+                            <textarea id="auth-intro" class="form-textarea" style="min-height: 200px;" placeholder="輸入作家生平簡介與文學特色..." oninput="updateAuthorField('author_intro', this.value)"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- 分頁 4：課文賞析 -->
+                    <div class="tab-pane" id="pane-appreciation">
+                        <div class="form-group">
+                            <label class="form-label" for="appr-textarea">
+                                <span>課文深度賞析 (支援 Markdown 與章節導覽)</span>
+                                <span class="form-hint">使用 ## 標題 會自動於前台產生章節快跳按鈕</span>
+                            </label>
+                            <div class="md-toolbar">
+                                <button type="button" class="md-tool-btn" onclick="insertApprSyntax('## ', '')">大標題</button>
+                                <button type="button" class="md-tool-btn" onclick="insertApprSyntax('### ', '')">次標題</button>
+                                <button type="button" class="md-tool-btn" onclick="insertApprSyntax('**', '**')"><b>B</b></button>
+                                <button type="button" class="md-tool-btn" onclick="insertApprSyntax('==', '==')">螢光重點</button>
+                                <button type="button" class="md-tool-btn" onclick="insertApprSyntax('> ', '')">原文引用</button>
+                                <button type="button" class="md-tool-btn" onclick="insertApprSyntax('- ', '')">清單</button>
+                                <button type="button" class="md-tool-btn" onclick="insertApprRuby()">注音標示</button>
+                                <button type="button" class="md-tool-btn" onclick="document.getElementById('file-appr-img').click()">
+                                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                                    <span>上傳插圖</span>
+                                </button>
+                                <input type="file" id="file-appr-img" style="display:none;" accept="image/*" onchange="handleApprImgUpload(event)">
+                            </div>
+                            <textarea id="appr-textarea" class="form-textarea md-textarea-attached" placeholder="例如：\n## 一、題解與主旨\n本文旨在描寫...\n\n## 二、寫作特色\n1. **對比手法**：..." oninput="updateAppreciation(this.value)"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/admin-core.js"></script>
+    <script>
+        const state = {
+            sources: [],
+            lessons: [],
+            activeLessonId: null,
+            activeSubTab: 'content',
+            isDirty: false,
+            pendingAnnoUploadIdx: null,
+            draft: createEmptyDraft('')
+        };
+
+        const ICON_UP = `<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
+        const ICON_DOWN = `<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+        const ICON_DEL = `<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+
+        function createEmptyDraft(sourceId) {
+            return {
+                source_id: sourceId || '',
+                unit_name: '',
+                title: '',
+                is_published: true,
+                content: [],
+                annotations: [],
+                author_data: {
+                    author_name: '',
+                    author_img: '',
+                    author_img_border: true,
+                    author_img_bg: 'white',
+                    author_details: [],
+                    author_intro: ''
+                },
+                appreciation: ''
+            };
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            try {
+                await AdminCore.ready();
+                await loadAllData();
+
+                const urlId = new URLSearchParams(window.location.search).get('id');
+                if (urlId && state.lessons.some(l => l.id === urlId)) {
+                    selectLesson(urlId);
+                } else if (state.lessons.length > 0) {
+                    selectLesson(state.lessons[0].id);
+                } else if (state.sources.length > 0) {
+                    startNewLesson();
+                } else {
+                    toggleWorkspaceEmpty(true);
+                }
+            } catch (err) {
+                console.error("初始化國文教材管理失敗:", err);
+            }
+        }
+
+        async function loadAllData() {
+            const { supabase } = await AdminCore.verifyWriteAccess();
+            const [srcRes, lesRes] = await Promise.all([
+                supabase.from('chinese_sources').select('*').order('name', { ascending: true }),
+                supabase.from('chinese_lessons').select('*').order('unit_name', { ascending: true })
+            ]);
+
+            if (srcRes.error) throw srcRes.error;
+            if (lesRes.error) throw lesRes.error;
+
+            state.sources = srcRes.data || [];
+            state.lessons = (lesRes.data || []).sort((a, b) =>
+                (a.unit_name || '').localeCompare(b.unit_name || '', undefined, { numeric: true })
+            );
+
+            populateSourceSelects();
+            renderLessonSidebar();
+        }
+
+        function populateSourceSelects() {
+            const filterSel = document.getElementById('filter-source');
+            const prevFilter = filterSel.value;
+            filterSel.innerHTML = '<option value="all">全部版本</option>';
+            state.sources.forEach(s => filterSel.add(new Option(s.name, s.id)));
+            if (prevFilter && (prevFilter === 'all' || state.sources.some(s => s.id === prevFilter))) {
+                filterSel.value = prevFilter;
+            }
+
+            const editorSel = document.getElementById('les-source');
+            const prevEditor = editorSel.value;
+            editorSel.innerHTML = '';
+            state.sources.forEach(s => editorSel.add(new Option(s.name, s.id)));
+            if (prevEditor && state.sources.some(s => s.id === prevEditor)) {
+                editorSel.value = prevEditor;
+            }
+            updateSourceButtonsVisibility();
+        }
+
+        function updateSourceButtonsVisibility() {
+            const val = document.getElementById('filter-source').value;
+            const show = val !== 'all';
+            document.getElementById('btn-rename-source').style.display = show ? 'inline-flex' : 'none';
+            document.getElementById('btn-delete-source').style.display = show ? 'inline-flex' : 'none';
+        }
+
+        function renderLessonSidebar() {
+            updateSourceButtonsVisibility();
+            const box = document.getElementById('lesson-list-body');
+            const filterSrc = document.getElementById('filter-source').value;
+            const query = (document.getElementById('lesson-search').value || '').trim().toLowerCase();
+            const srcMap = new Map(state.sources.map(s => [s.id, s.name]));
+
+            const filtered = state.lessons.filter(l => {
+                if (filterSrc !== 'all' && l.source_id !== filterSrc) return false;
+                if (query) {
+                    const text = `${l.unit_name} ${l.title} ${srcMap.get(l.source_id) || ''}`.toLowerCase();
+                    if (!text.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                box.innerHTML = `<div style="padding: 32px 12px; text-align: center; color: var(--color-text-muted); font-size: 13px; font-weight: 700;">尚無符合的課次</div>`;
+                return;
+            }
+
+            box.innerHTML = filtered.map(l => {
+                const isActive = l.id === state.activeLessonId;
+                const srcName = srcMap.get(l.source_id) || '未指定版本';
+                const pLen = Array.isArray(l.content) ? l.content.length : 0;
+                const aLen = Array.isArray(l.annotations) ? l.annotations.length : 0;
+
+                return `
+                    <div class="sidebar-item ${isActive ? 'active' : ''}" onclick="requestSelectLesson('${l.id}')">
+                        <div class="sidebar-item-title">${AdminCore.escapeHtml(l.unit_name)} · ${AdminCore.escapeHtml(l.title)}</div>
+                        <div class="sidebar-item-meta">
+                            <span>${AdminCore.escapeHtml(srcName)} · ${pLen}段 / ${aLen}註釋</span>
+                            <span class="badge ${l.is_published ? 'badge-success' : 'badge-muted'}">${l.is_published ? '已發布' : '草稿'}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleWorkspaceEmpty(isEmpty) {
+            document.getElementById('empty-workspace').style.display = isEmpty ? 'block' : 'none';
+            document.getElementById('lesson-editor-root').style.display = isEmpty ? 'none' : 'block';
+        }
+
+        function markDirty() {
+            state.isDirty = true;
+            document.getElementById('unsaved-badge').classList.add('show');
+        }
+
+        function clearDirty() {
+            state.isDirty = false;
+            document.getElementById('unsaved-badge').classList.remove('show');
+        }
+
+        function requestSelectLesson(id) {
+            if (id === state.activeLessonId) return;
+            if (state.isDirty) {
+                AdminModal.show({
+                    type: 'danger',
+                    title: '尚有未儲存變更',
+                    desc: '您對目前課次進行了修改但尚未儲存，切換課次將會遺失這些變更，確定要切換嗎？',
+                    confirmText: '放棄變更並切換',
+                    onConfirm: () => selectLesson(id)
+                });
+            } else {
+                selectLesson(id);
+            }
+        }
+
+        function normalizeContentItem(item) {
+            if (typeof item === 'string') return { heading: '', text: item, translation: '' };
+            if (!item || typeof item !== 'object') return { heading: '', text: '', translation: '' };
+            return {
+                heading: item.heading || item.section || '',
+                text: item.text ?? item.paragraph ?? item.content ?? item.original ?? item.zh ?? '',
+                translation: item.translation ?? item.trans ?? item.vernacular ?? item.baihua ?? item.meaning ?? ''
+            };
+        }
+
+        function selectLesson(id) {
+            const lesson = state.lessons.find(l => l.id === id);
+            if (!lesson) return;
+
+            toggleWorkspaceEmpty(false);
+            state.activeLessonId = id;
+            document.getElementById('editor-mode-label').textContent = '編輯國文課次';
+            document.getElementById('btn-delete-lesson').style.display = 'inline-flex';
+
+            const rawAuth = (lesson.author_data && typeof lesson.author_data === 'object') ? lesson.author_data : {};
+            const rawDetails = rawAuth.author_details || rawAuth.details || [];
+
+            state.draft = {
+                source_id: lesson.source_id || (state.sources[0]?.id || ''),
+                unit_name: lesson.unit_name || '',
+                title: lesson.title || '',
+                is_published: lesson.is_published !== false,
+                content: (Array.isArray(lesson.content) ? lesson.content : []).map(normalizeContentItem),
+                annotations: JSON.parse(JSON.stringify(Array.isArray(lesson.annotations) ? lesson.annotations : [])),
+                author_data: {
+                    author_name: rawAuth.author_name || rawAuth.name || rawAuth.author || '',
+                    author_img: rawAuth.author_img || rawAuth.image_url || rawAuth.avatar_url || '',
+                    author_img_border: rawAuth.author_img_border !== false,
+                    author_img_bg: rawAuth.author_img_bg === 'transparent' ? 'transparent' : 'white',
+                    author_details: JSON.parse(JSON.stringify(Array.isArray(rawDetails) ? rawDetails : [])),
+                    author_intro: rawAuth.author_intro || rawAuth.intro || rawAuth.biography || rawAuth.bio || ''
+                },
+                appreciation: lesson.appreciation || ''
+            };
+
+            applyDraftToEditor();
+            clearDirty();
+            renderLessonSidebar();
+        }
+
+        function startNewLesson() {
+            if (state.sources.length === 0) {
+                AdminModal.show({
+                    title: '請先建立國文版本',
+                    desc: '新增課次前，請先點擊上方「新增版本」建立至少一個國文教材版本。',
+                    showCancel: false
+                });
+                return;
+            }
+
+            const proceed = () => {
+                toggleWorkspaceEmpty(false);
+                state.activeLessonId = null;
+                document.getElementById('editor-mode-label').textContent = '建立新國文課次';
+                document.getElementById('btn-delete-lesson').style.display = 'none';
+
+                const filterSrc = document.getElementById('filter-source').value;
+                state.draft = createEmptyDraft(filterSrc !== 'all' ? filterSrc : state.sources[0].id);
+
+                applyDraftToEditor();
+                clearDirty();
+                renderLessonSidebar();
+            };
+
+            if (state.isDirty) {
+                AdminModal.show({
+                    type: 'danger',
+                    title: '尚有未儲存變更',
+                    desc: '確定要放棄目前的未儲存變更並建立新課次嗎？',
+                    confirmText: '確認放棄',
+                    onConfirm: proceed
+                });
+            } else {
+                proceed();
+            }
+        }
+
+        function applyDraftToEditor() {
+            document.getElementById('les-source').value = state.draft.source_id;
+            document.getElementById('les-unit').value = state.draft.unit_name;
+            document.getElementById('les-title').value = state.draft.title;
+            document.getElementById('les-published').checked = state.draft.is_published;
+
+            const auth = state.draft.author_data;
+            document.getElementById('auth-name').value = auth.author_name;
+            document.getElementById('auth-img').value = auth.author_img;
+            document.getElementById('auth-border').checked = auth.author_img_border;
+            document.getElementById('auth-bg').value = auth.author_img_bg;
+            document.getElementById('auth-intro').value = auth.author_intro;
+            refreshAuthorImgPreview();
+
+            document.getElementById('appr-textarea').value = state.draft.appreciation;
+
+            renderContentPane();
+            renderAnnotationsPane();
+            renderAuthorDetails();
+            updateCounts();
+        }
+
+        function updateCounts() {
+            document.getElementById('cnt-content').textContent = state.draft.content.length;
+            document.getElementById('cnt-anno').textContent = state.draft.annotations.length;
+        }
+
+        function switchSubTab(tab, btn) {
+            state.activeSubTab = tab;
+            document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById(`pane-${tab}`).classList.add('active');
+        }
+
+        // =========================================================
+        // 1. 課文與語譯編輯
+        // =========================================================
+        function renderContentPane() {
+            const root = document.getElementById('content-list-root');
+            if (state.draft.content.length === 0) {
+                root.innerHTML = `<div class="empty-pane">尚無課文段落，點擊右上角「新增段落」開始建立。</div>`;
+                return;
+            }
+
+            root.innerHTML = state.draft.content.map((p, idx) => `
+                <div class="item-editor-card">
+                    <div class="item-card-head">
+                        <span class="item-index-pill">第 ${idx + 1} 段</span>
+                        <div class="item-card-controls">
+                            <button type="button" class="btn-icon" onclick="moveItem('content', ${idx}, -1)" title="上移">${ICON_UP}</button>
+                            <button type="button" class="btn-icon" onclick="moveItem('content', ${idx}, 1)" title="下移">${ICON_DOWN}</button>
+                            <button type="button" class="btn-icon danger" onclick="removeItem('content', ${idx})" title="移除">${ICON_DEL}</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">段落標題／分類標記 (選填)</label>
+                        <input type="text" class="form-control" value="${AdminCore.escapeHtml(p.heading || '')}" oninput="updateContentField(${idx}, 'heading', this.value)" placeholder="例：第一段、漁人入桃源">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">課文原文</label>
+                        <div class="mini-helper-bar">
+                            <button type="button" class="btn-syntax-helper" onclick="wrapParagraphSelection(${idx}, 'anno')">標記為註釋詞 [詞|編號]</button>
+                            <button type="button" class="btn-syntax-helper" onclick="wrapParagraphSelection(${idx}, 'ruby')">標記注音 [字|注音]</button>
+                        </div>
+                        <textarea id="para-text-${idx}" class="form-textarea" style="min-height: 95px;" oninput="updateContentField(${idx}, 'text', this.value)" placeholder="輸入課文原文...">${AdminCore.escapeHtml(p.text || '')}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">白話語譯 (選填)</label>
+                        <textarea class="form-textarea" style="min-height: 80px;" oninput="updateContentField(${idx}, 'translation', this.value)" placeholder="輸入對應的白話文翻譯...">${AdminCore.escapeHtml(p.translation || '')}</textarea>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addContentParagraph() {
+            state.draft.content.push({ heading: '', text: '', translation: '' });
+            markDirty();
+            updateCounts();
+            renderContentPane();
+        }
+
+        function updateContentField(idx, field, val) {
+            if (!state.draft.content[idx]) return;
+            state.draft.content[idx][field] = val;
+            markDirty();
+        }
+
+        function wrapParagraphSelection(idx, mode) {
+            const ta = document.getElementById(`para-text-${idx}`);
+            if (!ta) return;
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            const selected = ta.value.substring(start, end);
+
+            if (!selected.trim()) {
+                AdminModal.show({
+                    title: '請先反白文字',
+                    desc: '請先在課文原文框中反白選取要標記的字詞。',
+                    showCancel: false
+                });
+                return;
+            }
+
+            if (mode === 'anno') {
+                AdminModal.show({
+                    type: 'prompt',
+                    title: '連結註釋編號',
+                    desc: `請輸入「<strong>${AdminCore.escapeHtml(selected)}</strong>」對應的註釋編號（例如：1）：`,
+                    defaultVal: String(state.draft.annotations.length + 1),
+                    confirmText: '套用標記',
+                    onConfirm: (num) => {
+                        const cleanNum = (num || '').trim() || '1';
+                        const replaced = `[${selected}|${cleanNum}]`;
+                        ta.value = ta.value.substring(0, start) + replaced + ta.value.substring(end);
+                        updateContentField(idx, 'text', ta.value);
+                    }
+                });
+            } else {
+                AdminModal.show({
+                    type: 'prompt',
+                    title: '標註讀音 (Ruby)',
+                    desc: `請輸入「<strong>${AdminCore.escapeHtml(selected)}</strong>」的注音或拼音：`,
+                    placeholder: '例如：ㄧㄠˇ ㄊㄧㄠˇ',
+                    confirmText: '套用標音',
+                    onConfirm: (phonetic) => {
+                        const cleanPh = (phonetic || '').trim();
+                        if (!cleanPh) return;
+                        const replaced = `[${selected}|${cleanPh}]`;
+                        ta.value = ta.value.substring(0, start) + replaced + ta.value.substring(end);
+                        updateContentField(idx, 'text', ta.value);
+                    }
+                });
+            }
+        }
+
+        // =========================================================
+        // 2. 字詞註釋編輯
+        // =========================================================
+        function renderAnnotationsPane() {
+            const root = document.getElementById('annotations-list-root');
+            if (state.draft.annotations.length === 0) {
+                root.innerHTML = `<div class="empty-pane">尚無註釋資料，點擊右上角「新增註釋」開始建立。</div>`;
+                return;
+            }
+
+            root.innerHTML = state.draft.annotations.map((a, idx) => `
+                <div class="item-editor-card">
+                    <div class="item-card-head">
+                        <span class="item-index-pill">註釋 #${idx + 1}</span>
+                        <div class="item-card-controls">
+                            <button type="button" class="btn-syntax-helper" onclick="triggerAnnoImgUpload(${idx})" title="上傳圖片插入此註釋釋義">上傳插圖</button>
+                            <button type="button" class="btn-icon" onclick="moveItem('annotations', ${idx}, -1)" title="上移">${ICON_UP}</button>
+                            <button type="button" class="btn-icon" onclick="moveItem('annotations', ${idx}, 1)" title="下移">${ICON_DOWN}</button>
+                            <button type="button" class="btn-icon danger" onclick="removeItem('annotations', ${idx})" title="移除">${ICON_DEL}</button>
+                        </div>
+                    </div>
+                    <div class="form-grid-2" style="grid-template-columns: 0.45fr 1.55fr; margin-bottom: 10px;">
+                        <div class="form-group">
+                            <label class="form-label">註釋編號</label>
+                            <input type="text" class="form-control" value="${AdminCore.escapeHtml(a.id ?? (idx + 1))}" oninput="updateAnnoField(${idx}, 'id', this.value)" placeholder="1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">詞條 (支援 [字|音])</label>
+                            <input type="text" class="form-control" value="${AdminCore.escapeHtml(a.term || '')}" oninput="updateAnnoField(${idx}, 'term', this.value)" placeholder="例：豁然開朗">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">詳細釋義 (支援 Markdown 與插圖)</label>
+                        <textarea id="anno-meaning-${idx}" class="form-textarea" style="min-height: 76px;" oninput="updateAnnoField(${idx}, 'meaning', this.value)" placeholder="輸入詞彙解釋與用法說明...">${AdminCore.escapeHtml(a.meaning || '')}</textarea>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addAnnotationItem() {
+            const nextId = String(state.draft.annotations.length + 1);
+            state.draft.annotations.push({ id: nextId, term: '', meaning: '' });
+            markDirty();
+            updateCounts();
+            renderAnnotationsPane();
+        }
+
+        function updateAnnoField(idx, field, val) {
+            if (!state.draft.annotations[idx]) return;
+            state.draft.annotations[idx][field] = val;
+            markDirty();
+        }
+
+        function triggerAnnoImgUpload(idx) {
+            state.pendingAnnoUploadIdx = idx;
+            document.getElementById('file-anno-img').click();
+        }
+
+        async function handleAnnoImageUpload(e) {
+            const file = e.target.files[0];
+            e.target.value = '';
+            const idx = state.pendingAnnoUploadIdx;
+            if (!file || idx === null) return;
+
+            try {
+                AdminToast.show("圖片上傳中...", "info");
+                const url = await AdminCore.uploadMedia(file, 'chinese/annotations');
+                const ta = document.getElementById(`anno-meaning-${idx}`);
+                const snippet = `\n![註釋圖解](${url})`;
+                if (ta) {
+                    ta.value += snippet;
+                    updateAnnoField(idx, 'meaning', ta.value);
+                }
+                AdminToast.show("已上傳並插入釋義", "success");
+            } catch (err) {
+                AdminToast.show("上傳失敗：" + err.message, "error");
+            }
+        }
+
+        // =========================================================
+        // 3. 作者履歷編輯
+        // =========================================================
+        function updateAuthorField(field, val) {
+            state.draft.author_data[field] = val;
+            markDirty();
+        }
+
+        function updateAuthorImg(val) {
+            state.draft.author_data.author_img = val;
+            refreshAuthorImgPreview();
+            markDirty();
+        }
+
+        function refreshAuthorImgPreview() {
+            const url = (document.getElementById('auth-img').value || '').trim();
+            const box = document.getElementById('preview-box-author');
+            const img = document.getElementById('preview-img-author');
+            if (url) {
+                img.src = url;
+                box.classList.add('show');
+            } else {
+                img.src = '';
+                box.classList.remove('show');
+            }
+        }
+
+        function clearAuthorImg() {
+            document.getElementById('auth-img').value = '';
+            updateAuthorImg('');
+        }
+
+        async function handleAuthorImgUpload(e) {
+            const file = e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+
+            try {
+                AdminToast.show("肖像上傳中...", "info");
+                const url = await AdminCore.uploadMedia(file, 'chinese/authors');
+                document.getElementById('auth-img').value = url;
+                updateAuthorImg(url);
+                AdminToast.show("作者肖像上傳成功", "success");
+            } catch (err) {
+                AdminToast.show("上傳失敗：" + err.message, "error");
+            }
+        }
+
+        function renderAuthorDetails() {
+            const root = document.getElementById('author-details-root');
+            const details = state.draft.author_data.author_details;
+
+            if (details.length === 0) {
+                root.innerHTML = `<div class="empty-pane" style="padding: 20px;">尚無履歷欄位，可點擊「新增履歷欄位」補充朝代、字號或代表作品。</div>`;
+                return;
+            }
+
+            root.innerHTML = details.map((d, idx) => `
+                <div class="item-editor-card" style="padding: 12px 14px;">
+                    <div class="form-grid-2" style="grid-template-columns: 0.7fr 1.3fr auto; align-items: end; gap: 10px;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label">欄位標題</label>
+                            <input type="text" class="form-control" value="${AdminCore.escapeHtml(d.title || '')}" oninput="updateAuthorDetail(${idx}, 'title', this.value)" placeholder="例：朝代 / 字號">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label">內容</label>
+                            <input type="text" class="form-control" value="${AdminCore.escapeHtml(d.content || '')}" oninput="updateAuthorDetail(${idx}, 'content', this.value)" placeholder="例：東晉末至南朝宋初">
+                        </div>
+                        <div style="display:flex; gap:4px; padding-bottom: 2px;">
+                            <button type="button" class="btn-icon" onclick="moveAuthorDetail(${idx}, -1)" title="上移">${ICON_UP}</button>
+                            <button type="button" class="btn-icon" onclick="moveAuthorDetail(${idx}, 1)" title="下移">${ICON_DOWN}</button>
+                            <button type="button" class="btn-icon danger" onclick="removeAuthorDetail(${idx})" title="移除">${ICON_DEL}</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addAuthorDetail() {
+            state.draft.author_data.author_details.push({ title: '', content: '' });
+            markDirty();
+            renderAuthorDetails();
+        }
+
+        function updateAuthorDetail(idx, field, val) {
+            if (!state.draft.author_data.author_details[idx]) return;
+            state.draft.author_data.author_details[idx][field] = val;
+            markDirty();
+        }
+
+        function moveAuthorDetail(idx, dir) {
+            const arr = state.draft.author_data.author_details;
+            const target = idx + dir;
+            if (target < 0 || target >= arr.length) return;
+            [arr[idx], arr[target]] = [arr[target], arr[idx]];
+            markDirty();
+            renderAuthorDetails();
+        }
+
+        function removeAuthorDetail(idx) {
+            state.draft.author_data.author_details.splice(idx, 1);
+            markDirty();
+            renderAuthorDetails();
+        }
+
+        // =========================================================
+        // 4. 課文賞析編輯
+        // =========================================================
+        function updateAppreciation(val) {
+            state.draft.appreciation = val;
+            markDirty();
+        }
+
+        function insertApprSyntax(prefix, suffix) {
+            const ta = document.getElementById('appr-textarea');
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            const selected = ta.value.substring(start, end);
+            ta.value = ta.value.substring(0, start) + prefix + selected + suffix + ta.value.substring(end);
+            ta.focus();
+            const pos = start + prefix.length + selected.length;
+            ta.setSelectionRange(pos, pos);
+            updateAppreciation(ta.value);
+        }
+
+        function insertApprRuby() {
+            const ta = document.getElementById('appr-textarea');
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            const selected = ta.value.substring(start, end);
+
+            if (!selected.trim()) {
+                insertApprSyntax('[漢字|注音]', '');
+                return;
+            }
+            AdminModal.show({
+                type: 'prompt',
+                title: '標註讀音 (Ruby)',
+                desc: `請輸入「<strong>${AdminCore.escapeHtml(selected)}</strong>」的注音或拼音：`,
+                confirmText: '套用標音',
+                onConfirm: (ph) => {
+                    if (!ph || !ph.trim()) return;
+                    const replaced = `[${selected}|${ph.trim()}]`;
+                    ta.value = ta.value.substring(0, start) + replaced + ta.value.substring(end);
+                    updateAppreciation(ta.value);
+                }
+            });
+        }
+
+        async function handleApprImgUpload(e) {
+            const file = e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+
+            try {
+                AdminToast.show("插圖上傳中...", "info");
+                const url = await AdminCore.uploadMedia(file, 'chinese/appreciation');
+                const caption = file.name.replace(/\.[^.]+$/, '');
+                insertApprSyntax(`\n![${caption}](${url})\n`, '');
+                AdminToast.show("已上傳並插入賞析", "success");
+            } catch (err) {
+                AdminToast.show("上傳失敗：" + err.message, "error");
+            }
+        }
+
+        // =========================================================
+        // 陣列排序與移除輔助
+        // =========================================================
+        function moveItem(arrName, idx, dir) {
+            const arr = state.draft[arrName];
+            const target = idx + dir;
+            if (!arr || target < 0 || target >= arr.length) return;
+            [arr[idx], arr[target]] = [arr[target], arr[idx]];
+            markDirty();
+            if (arrName === 'content') renderContentPane();
+            else if (arrName === 'annotations') renderAnnotationsPane();
+        }
+
+        function removeItem(arrName, idx) {
+            state.draft[arrName].splice(idx, 1);
+            markDirty();
+            updateCounts();
+            if (arrName === 'content') renderContentPane();
+            else if (arrName === 'annotations') renderAnnotationsPane();
+        }
+
+        // =========================================================
+        // 課次 CRUD (Supabase 寫入)
+        // =========================================================
+        async function saveCurrentLesson() {
+            const sourceId = document.getElementById('les-source').value;
+            const unitName = document.getElementById('les-unit').value.trim();
+            const title = document.getElementById('les-title').value.trim();
+
+            if (!sourceId || !unitName || !title) {
+                AdminModal.show({
+                    title: '基本資訊未完整',
+                    desc: '所屬版本、課次單元與篇名標題為必填項目，請填寫後再儲存。',
+                    showCancel: false
+                });
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-lesson');
+            btn.disabled = true;
+            btn.querySelector('span').textContent = '儲存中...';
+
+            try {
+                const { supabase } = await AdminCore.verifyWriteAccess();
+                const matchedSource = state.sources.find(s => s.id === sourceId);
+
+                const cleanContent = state.draft.content
+                    .filter(p => (p.text || '').trim())
+                    .map(p => ({
+                        heading: (p.heading || '').trim(),
+                        text: p.text.trim(),
+                        translation: (p.translation || '').trim()
+                    }));
+
+                const cleanAnnotations = state.draft.annotations
+                    .filter(a => (a.term || '').trim() || (a.meaning || '').trim())
+                    .map((a, idx) => ({
+                        id: String(a.id || (idx + 1)).trim(),
+                        term: (a.term || '').trim(),
+                        meaning: (a.meaning || '').trim()
+                    }));
+
+                const auth = state.draft.author_data;
+                const cleanDetails = (auth.author_details || [])
+                    .filter(d => (d.title || '').trim() && (d.content || '').trim())
+                    .map(d => ({ title: d.title.trim(), content: d.content.trim() }));
+
+                const hasAnyAuthorData = Boolean(
+                    (auth.author_name || '').trim() ||
+                    (auth.author_intro || '').trim() ||
+                    (auth.author_img || '').trim() ||
+                    cleanDetails.length > 0
+                );
+
+                const cleanAuthorData = hasAnyAuthorData ? {
+                    author_name: (auth.author_name || '').trim(),
+                    author_img: (auth.author_img || '').trim(),
+                    author_img_border: Boolean(auth.author_img_border),
+                    author_img_bg: auth.author_img_bg || 'white',
+                    author_details: cleanDetails,
+                    author_intro: (auth.author_intro || '').trim()
+                } : {};
+
+                const cleanAppr = (state.draft.appreciation || '').trim() || null;
+
+                const payload = {
+                    source_id: sourceId,
+                    source_code: matchedSource ? matchedSource.code : null,
+                    unit_name: unitName,
+                    title: title,
+                    content: cleanContent,
+                    annotations: cleanAnnotations,
+                    author_data: cleanAuthorData,
+                    appreciation: cleanAppr,
+                    is_published: document.getElementById('les-published').checked,
+                    updated_at: new Date().toISOString()
+                };
+
+                let savedRecord = null;
+                if (state.activeLessonId) {
+                    const { data, error } = await supabase
+                        .from('chinese_lessons')
+                        .update(payload)
+                        .eq('id', state.activeLessonId)
+                        .select()
+                        .single();
+                    if (error) throw error;
+                    savedRecord = data;
+                } else {
+                    payload.code = AdminCore.generateCode('cn_les', unitName);
+                    const { data, error } = await supabase
+                        .from('chinese_lessons')
+                        .insert([payload])
+                        .select()
+                        .single();
+                    if (error) throw error;
+                    savedRecord = data;
+                }
+
+                await loadAllData();
+                if (savedRecord) selectLesson(savedRecord.id);
+                AdminToast.show("國文課次內容已成功儲存", "success");
+
+            } catch (err) {
+                console.error("儲存國文課次失敗:", err);
+                AdminToast.show("儲存失敗：" + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.querySelector('span').textContent = '一鍵儲存';
+            }
+        }
+
+        function confirmDeleteLesson() {
+            if (!state.activeLessonId) return;
+            const current = state.lessons.find(l => l.id === state.activeLessonId);
+
+            AdminModal.show({
+                type: 'danger',
+                title: '刪除課次',
+                desc: `確定要永久刪除課次「<strong>${AdminCore.escapeHtml(current?.unit_name || '')} ${AdminCore.escapeHtml(current?.title || '')}</strong>」嗎？`,
+                confirmText: '確認刪除',
+                onConfirm: async () => {
+                    try {
+                        const { supabase } = await AdminCore.verifyWriteAccess();
+                        const { error } = await supabase
+                            .from('chinese_lessons')
+                            .delete()
+                            .eq('id', state.activeLessonId);
+                        if (error) throw error;
+
+                        clearDirty();
+                        state.activeLessonId = null;
+                        AdminToast.show("課次已刪除", "success");
+                        await loadAllData();
+
+                        if (state.lessons.length > 0) selectLesson(state.lessons[0].id);
+                        else if (state.sources.length > 0) startNewLesson();
+                        else toggleWorkspaceEmpty(true);
+                    } catch (err) {
+                        AdminToast.show("刪除失敗：" + err.message, "error");
+                    }
+                }
+            });
+        }
+
+        // =========================================================
+        // 版本 CRUD (含高風險輸入確認鎖)
+        // =========================================================
+        function createSourceModal() {
+            AdminModal.show({
+                type: 'prompt',
+                title: '新增國文教材版本',
+                desc: '請輸入國文教材版本名稱（例如：南一 B1、翰林 B2）：',
+                placeholder: '版本名稱',
+                confirmText: '建立版本',
+                onConfirm: async (name) => {
+                    const cleanName = (name || '').trim();
+                    if (!cleanName) return;
+                    try {
+                        const { supabase } = await AdminCore.verifyWriteAccess();
+                        const { data, error } = await supabase
+                            .from('chinese_sources')
+                            .insert([{ name: cleanName, code: AdminCore.generateCode('cn_src', cleanName) }])
+                            .select()
+                            .single();
+                        if (error) throw error;
+
+                        await loadAllData();
+                        document.getElementById('filter-source').value = data.id;
+                        renderLessonSidebar();
+                        if (!state.activeLessonId) startNewLesson();
+                        AdminToast.show(`已新增版本「${cleanName}」`, "success");
+                    } catch (err) {
+                        AdminToast.show("建立版本失敗：" + err.message, "error");
+                    }
+                }
+            });
+        }
+
+        function renameActiveSourceModal() {
+            const srcId = document.getElementById('filter-source').value;
+            const src = state.sources.find(s => s.id === srcId);
+            if (!src) return;
+
+            AdminModal.show({
+                type: 'prompt',
+                title: '重新命名版本',
+                desc: '請輸入新的版本顯示名稱：',
+                defaultVal: src.name,
+                confirmText: '確認修改',
+                onConfirm: async (newName) => {
+                    const cleanName = (newName || '').trim();
+                    if (!cleanName || cleanName === src.name) return;
+                    try {
+                        const { supabase } = await AdminCore.verifyWriteAccess();
+                        const { error } = await supabase
+                            .from('chinese_sources')
+                            .update({ name: cleanName })
+                            .eq('id', src.id);
+                        if (error) throw error;
+
+                        await loadAllData();
+                        document.getElementById('filter-source').value = src.id;
+                        renderLessonSidebar();
+                        AdminToast.show("版本名稱已更新", "success");
+                    } catch (err) {
+                        AdminToast.show("修改失敗：" + err.message, "error");
+                    }
+                }
+            });
+        }
+
+        function deleteActiveSourceModal() {
+            const srcId = document.getElementById('filter-source').value;
+            const src = state.sources.find(s => s.id === srcId);
+            if (!src) return;
+
+            const lessonCount = state.lessons.filter(l => l.source_id === src.id).length;
+
+            AdminModal.show({
+                type: 'danger',
+                title: '高風險刪除確認',
+                desc: `刪除版本「<strong>${AdminCore.escapeHtml(src.name)}</strong>」將會連帶刪除底下 <strong>${lessonCount}</strong> 門課次且無法復原。<br>為防止誤觸，請輸入完整版本名稱以解鎖刪除：`,
+                requireMatchText: src.name,
+                confirmText: '永久刪除版本',
+                onConfirm: async () => {
+                    try {
+                        const { supabase } = await AdminCore.verifyWriteAccess();
+                        const { error } = await supabase
+                            .from('chinese_sources')
+                            .delete()
+                            .eq('id', src.id);
+                        if (error) throw error;
+
+                        clearDirty();
+                        state.activeLessonId = null;
+                        document.getElementById('filter-source').value = 'all';
+                        AdminToast.show(`已刪除版本「${src.name}」`, "success");
+                        await loadAllData();
+
+                        if (state.lessons.length > 0) selectLesson(state.lessons[0].id);
+                        else toggleWorkspaceEmpty(true);
+                    } catch (err) {
+                        AdminToast.show("刪除失敗：" + err.message, "error");
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

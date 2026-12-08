@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#0b76d1">
+    <title>下載目錄配置｜樂知學 管理中心</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .catalog-workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .subject-seg {
+            display: inline-flex;
+            background: #e9eef4;
+            padding: 4px;
+            border-radius: 11px;
+            gap: 4px;
+        }
+
+        .subject-seg-btn {
+            border: none;
+            background: transparent;
+            padding: 7px 18px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            transition: all var(--transition-fast);
+        }
+
+        .subject-seg-btn.active {
+            background: #fff;
+            color: var(--color-primary);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .subject-seg-btn.active.cn {
+            color: var(--color-cn);
+        }
+
+        .tree-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .tree-toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .target-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            background: var(--color-primary-light);
+            border: 1px solid var(--color-primary-border);
+            border-radius: 10px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-primary-dark);
+        }
+
+        .tree-root-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tree-folder-card {
+            border: 1.5px solid var(--color-border);
+            border-radius: 12px;
+            background: #fff;
+            overflow: hidden;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .tree-folder-card.is-target {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(11, 118, 209, 0.12);
+        }
+
+        .tree-folder-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #f8fafc;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .tree-folder-card.is-target > .tree-folder-head {
+            background: var(--color-primary-light);
+        }
+
+        .tree-folder-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .btn-chevron {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            color: var(--color-text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            padding: 0;
+            transition: transform 0.2s ease, background 0.15s ease;
+        }
+        .btn-chevron:hover { background: rgba(0,0,0,0.06); color: var(--color-text); }
+        .btn-chevron svg { width: 15px !important; height: 15px !important; stroke: currentColor; fill: none; stroke-width: 2.2px; }
+        .tree-folder-card.collapsed > .tree-folder-head .btn-chevron { transform: rotate(-90deg); }
+
+        .folder-icon-svg {
+            width: 17px !important;
+            height: 17px !important;
+            stroke: var(--color-primary);
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+        }
+
+        .folder-name-text {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--color-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .folder-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .tree-children-box {
+            padding: 10px 12px 12px 24px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #ffffff;
+        }
+
+        .tree-folder-card.collapsed > .tree-children-box {
+            display: none;
+        }
+
+        .tree-lesson-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            border: 1px solid var(--color-border);
+            border-radius: 9px;
+            background: #fafcff;
+        }
+
+        .tree-lesson-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .tree-lesson-left svg {
+            width: 15px !important;
+            height: 15px !important;
+            stroke: var(--color-text-muted);
+            fill: none;
+            stroke-width: 2px;
+            flex-shrink: 0;
+        }
+
+        .tree-lesson-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--color-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pool-card {
+            position: sticky;
+            top: 132px;
+            max-height: calc(100vh - 156px);
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .pool-head {
+            padding: 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .pool-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .pool-lesson-btn {
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: all var(--transition-fast);
+        }
+
+        .pool-lesson-btn:hover {
+            border-color: var(--color-primary);
+            background: var(--color-primary-light);
+        }
+
+        .pool-lesson-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .pool-lesson-name {
+            font-size: 13px;
+            font-weight: 750;
+            color: var(--color-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pool-lesson-sub {
+            font-size: 11.5px;
+            color: var(--color-text-muted);
+            font-weight: 650;
+        }
+
+        .unsaved-badge {
+            display: none;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #b45309;
+            background: var(--color-warning-light);
+            border: 1px solid #fde68a;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+        .unsaved-badge.show { display: inline-flex; }
+
+        .empty-tree-box {
+            padding: 42px 20px;
+            text-align: center;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            background: #f8fafc;
+            color: var(--color-text-muted);
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 960px) {
+            .catalog-workspace { grid-template-columns: 1fr; }
+            .pool-card { position: static; max-height: 440px; }
+        }
+    </style>
+</head>
+<body class="auth-checking" data-page="catalogs">
+
+    <header class="admin-header" data-subtitle="下載目錄配置"></header>
+
+    <main class="admin-main">
+        <section class="dna-hero-card">
+            <div class="hero-content">
+                <span class="hero-pill">下載中心結構設定</span>
+                <h1 class="hero-title">下載目錄階層配置</h1>
+                <p class="hero-desc">自訂學員在下載中心瀏覽的資料夾結構，並決定各課次的分類歸屬。</p>
+            </div>
+            <div class="hero-actions">
+                <div class="subject-seg">
+                    <button type="button" class="subject-seg-btn active" id="seg-english" onclick="requestSwitchSubject('english')">英文科</button>
+                    <button type="button" class="subject-seg-btn cn" id="seg-chinese" onclick="requestSwitchSubject('chinese')">國文科</button>
+                </div>
+            </div>
+        </section>
+
+        <div class="catalog-workspace">
+            <!-- 左側樹狀編輯器 -->
+            <section class="panel-card">
+                <div class="panel-heading">
+                    <h2>
+                        <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                        <span id="tree-subject-label">英文科下載目錄</span>
+                        <span class="unsaved-badge" id="unsaved-badge">尚未儲存變更</span>
+                    </h2>
+
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-save-catalog" onclick="saveCatalog()">
+                        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                        <span>一鍵儲存目錄</span>
+                    </button>
+                </div>
+
+                <div class="tree-toolbar">
+                    <div class="tree-toolbar-group">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="addRootFolder()">
+                            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <span>新增根資料夾</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="autoBuildBySources()" title="依據目前教材版本自動生成資料夾樹">
+                            <span>依版本自動生成</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="syncLessonTitlesInTree()" title="將目錄內的課次標題同步為最新資料庫名稱">
+                            <span>同步最新課名</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="target-indicator" id="target-indicator">
+                    <span id="target-path-label">加入課程目標：根目錄（或點選下方任一資料夾）</span>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-target" style="display:none; padding: 3px 8px; font-size: 11.5px;" onclick="selectTargetFolder(null)">改回根目錄</button>
+                </div>
+
+                <div class="tree-root-box" id="tree-root-box"></div>
+            </section>
+
+            <!-- 右側課程選擇池 -->
+            <aside class="panel-card pool-card">
+                <div class="pool-head">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                        <strong style="font-size:14px; font-weight:850;">可選課程列表</strong>
+                        <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:750; color:var(--color-text-secondary); cursor:pointer;">
+                            <input type="checkbox" id="chk-unassigned-only" onchange="renderLessonPool()">
+                            <span>僅顯示未歸類</span>
+                        </label>
+                    </div>
+                    <select id="pool-source-filter" class="form-select" style="padding: 8px 10px; font-size: 13px;" onchange="renderLessonPool()">
+                        <option value="all">全部版本</option>
+                    </select>
+                    <input type="text" id="pool-search" class="form-control" style="padding: 8px 12px; font-size: 13px;" placeholder="搜尋課次名稱..." oninput="renderLessonPool()">
+                </div>
+                <div class="pool-body" id="pool-body">
+                    <div style="padding: 32px 12px; text-align: center; color: var(--color-text-muted); font-size: 13px; font-weight: 700;">載入課程中...</div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/admin-core.js"></script>
+    <script>
+        const state = {
+            subject: 'english',
+            sources: [],
+            lessons: [],
+            categories: [],
+            targetFolderPath: null, // 例如 [0, 1] 代表 categories[0].children[1]
+            collapsedPaths: new Set(),
+            isDirty: false
+        };
+
+        const ICON_CHEVRON = `<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+        const ICON_FOLDER = `<svg class="folder-icon-svg" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>`;
+        const ICON_FILE = `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>`;
+        const ICON_PLUS = `<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`;
+        const ICON_EDIT = `<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`;
+        const ICON_UP = `<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
+        const ICON_DOWN = `<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+        const ICON_DEL = `<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            try {
+                await AdminCore.ready();
+                await loadSubjectCatalog('english');
+            } catch (err) {
+                console.error("初始化目錄管理失敗:", err);
+            }
+        }
+
+        function requestSwitchSubject(subj) {
+            if (subj === state.subject) return;
+            if (state.isDirty) {
+                AdminModal.show({
+                    type: 'danger',
+                    title: '尚有未儲存變更',
+                    desc: '切換科目將會遺失目前目錄尚未儲存的修改，確定要切換嗎？',
+                    confirmText: '放棄並切換',
+                    onConfirm: () => loadSubjectCatalog(subj)
+                });
+            } else {
+                loadSubjectCatalog(subj);
+            }
+        }
+
+        async function loadSubjectCatalog(subject) {
+            state.subject = subject;
+            state.targetFolderPath = null;
+            state.collapsedPaths.clear();
+
+            document.getElementById('seg-english').classList.toggle('active', subject === 'english');
+            document.getElementById('seg-chinese').classList.toggle('active', subject === 'chinese');
+            document.getElementById('tree-subject-label').textContent = subject === 'english' ? '英文科下載目錄' : '國文科下載目錄';
+
+            try {
+                const { supabase } = await AdminCore.verifyWriteAccess();
+                const srcTable = subject === 'english' ? 'english_sources' : 'chinese_sources';
+                const lesTable = subject === 'english' ? 'english_lessons' : 'chinese_lessons';
+
+                const [catRes, srcRes, lesRes] = await Promise.all([
+                    supabase.from('download_catalogs').select('*').eq('subject', subject).maybeSingle(),
+                    supabase.from(srcTable).select('*').order('name', { ascending: true }),
+                    supabase.from(lesTable).select('id, source_id, unit_name, title, is_published').order('unit_name', { ascending: true })
+                ]);
+
+                if (srcRes.error) throw srcRes.error;
+                if (lesRes.error) throw lesRes.error;
+
+                state.sources = srcRes.data || [];
+                state.lessons = (lesRes.data || []).sort((a, b) =>
+                    (a.unit_name || '').localeCompare(b.unit_name || '', undefined, { numeric: true })
+                );
+
+                const rawCats = catRes.data?.catalog_data?.categories;
+                state.categories = Array.isArray(rawCats) ? JSON.parse(JSON.stringify(rawCats)) : [];
+
+                const poolSel = document.getElementById('pool-source-filter');
+                poolSel.innerHTML = '<option value="all">全部版本</option>';
+                state.sources.forEach(s => poolSel.add(new Option(s.name, s.id)));
+
+                clearDirty();
+                renderAll();
+            } catch (err) {
+                console.error("載入目錄資料失敗:", err);
+                AdminToast.show("載入目錄資料失敗：" + err.message, "error");
+            }
+        }
+
+        function markDirty() {
+            state.isDirty = true;
+            document.getElementById('unsaved-badge').classList.add('show');
+        }
+
+        function clearDirty() {
+            state.isDirty = false;
+            document.getElementById('unsaved-badge').classList.remove('show');
+        }
+
+        function renderAll() {
+            updateTargetIndicator();
+            renderTree();
+            renderLessonPool();
+        }
+
+        // =========================================================
+        // 樹狀路徑輔助操作
+        // =========================================================
+        function getParentArrayAndIndex(pathArr) {
+            if (!Array.isArray(pathArr) || pathArr.length === 0) return null;
+            let arr = state.categories;
+            for (let i = 0; i < pathArr.length - 1; i++) {
+                const node = arr[pathArr[i]];
+                if (!node || !Array.isArray(node.children)) return null;
+                arr = node.children;
+            }
+            return { parentArr: arr, index: pathArr[pathArr.length - 1] };
+        }
+
+        function getNodeByPath(pathArr) {
+            if (!Array.isArray(pathArr) || pathArr.length === 0) return null;
+            const info = getParentArrayAndIndex(pathArr);
+            return info ? info.parentArr[info.index] : null;
+        }
+
+        function getPathNames(pathArr) {
+            if (!Array.isArray(pathArr) || pathArr.length === 0) return [];
+            const names = [];
+            let arr = state.categories;
+            for (let i = 0; i < pathArr.length; i++) {
+                const node = arr[pathArr[i]];
+                if (!node) break;
+                names.push(node.name || '未命名');
+                arr = node.children || [];
+            }
+            return names;
+        }
+
+        function selectTargetFolder(pathArr) {
+            state.targetFolderPath = pathArr;
+            updateTargetIndicator();
+            renderTree();
+        }
+
+        function updateTargetIndicator() {
+            const label = document.getElementById('target-path-label');
+            const resetBtn = document.getElementById('btn-reset-target');
+
+            if (!state.targetFolderPath || state.targetFolderPath.length === 0) {
+                label.textContent = '加入課程目標：根目錄（點選右側課程將直接加入）';
+                resetBtn.style.display = 'none';
+            } else {
+                const names = getPathNames(state.targetFolderPath);
+                if (names.length === 0) {
+                    state.targetFolderPath = null;
+                    label.textContent = '加入課程目標：根目錄';
+                    resetBtn.style.display = 'none';
+                } else {
+                    label.textContent = `目前目標資料夾：${names.join(' / ')}`;
+                    resetBtn.style.display = 'inline-flex';
+                }
+            }
+        }
+
+        // =========================================================
+        // 繪製樹狀結構
+        // =========================================================
+        function renderTree() {
+            const root = document.getElementById('tree-root-box');
+            if (state.categories.length === 0) {
+                root.innerHTML = `
+                    <div class="empty-tree-box">
+                        目前尚未設定自訂目錄結構（前台下載中心將自動以版本分類呈現）。<br>
+                        您可以點擊上方「新增根資料夾」或「依版本自動生成」開始編排。
+                    </div>
+                `;
+                return;
+            }
+
+            const lessonMap = new Map(state.lessons.map(l => [l.id, l]));
+            root.innerHTML = state.categories.map((node, i) => renderTreeNode(node, [i], lessonMap)).join('');
+        }
+
+        function renderTreeNode(node, pathArr, lessonMap) {
+            const pathKey = pathArr.join('-');
+            const isFolder = Array.isArray(node.children);
+
+            if (isFolder) {
+                const isTarget = state.targetFolderPath && state.targetFolderPath.join('-') === pathKey;
+                const isCollapsed = state.collapsedPaths.has(pathKey);
+                const childrenHtml = node.children.length > 0
+                    ? node.children.map((child, idx) => renderTreeNode(child, [...pathArr, idx], lessonMap)).join('')
+                    : `<div style="font-size:12.5px; color:var(--color-text-muted); padding:6px 4px; font-weight:650;">（空資料夾：點擊此資料夾後從右側加入課次）</div>`;
+
+                return `
+                    <div class="tree-folder-card ${isTarget ? 'is-target' : ''} ${isCollapsed ? 'collapsed' : ''}">
+                        <div class="tree-folder-head" onclick="selectTargetFolder([${pathArr.join(',')}])">
+                            <div class="tree-folder-left">
+                                <button type="button" class="btn-chevron" onclick="toggleCollapse(event, '${pathKey}')" title="展開或折疊">
+                                    ${ICON_CHEVRON}
+                                </button>
+                                ${ICON_FOLDER}
+                                <span class="folder-name-text">${AdminCore.escapeHtml(node.name || '未命名資料夾')}</span>
+                                <span class="badge badge-muted">${node.children.length}</span>
+                            </div>
+                            <div class="folder-controls" onclick="event.stopPropagation()">
+                                <button type="button" class="btn-icon" onclick="addSubfolder([${pathArr.join(',')}])" title="新增子資料夾">${ICON_PLUS}</button>
+                                <button type="button" class="btn-icon" onclick="renameFolder([${pathArr.join(',')}])" title="重新命名">${ICON_EDIT}</button>
+                                <button type="button" class="btn-icon" onclick="moveTreeNode([${pathArr.join(',')}], -1)" title="上移">${ICON_UP}</button>
+                                <button type="button" class="btn-icon" onclick="moveTreeNode([${pathArr.join(',')}], 1)" title="下移">${ICON_DOWN}</button>
+                                <button type="button" class="btn-icon danger" onclick="deleteTreeNode([${pathArr.join(',')}])" title="移除資料夾">${ICON_DEL}</button>
+                            </div>
+                        </div>
+                        <div class="tree-children-box">${childrenHtml}</div>
+                    </div>
+                `;
+            }
+
+            const dbLesson = lessonMap.get(node.id);
+            const isMissing = !dbLesson;
+            const isDraft = dbLesson && !dbLesson.is_published;
+
+            return `
+                <div class="tree-lesson-row">
+                    <div class="tree-lesson-left">
+                        ${ICON_FILE}
+                        <span class="tree-lesson-title">${AdminCore.escapeHtml(node.unit_name || '')} · ${AdminCore.escapeHtml(node.title || '未命名課程')}</span>
+                        ${isMissing ? '<span class="badge badge-danger">資料庫無此課</span>' : ''}
+                        ${isDraft ? '<span class="badge badge-muted">未發布</span>' : ''}
+                    </div>
+                    <div class="folder-controls">
+                        <button type="button" class="btn-icon" onclick="moveTreeNode([${pathArr.join(',')}], -1)" title="上移">${ICON_UP}</button>
+                        <button type="button" class="btn-icon" onclick="moveTreeNode([${pathArr.join(',')}], 1)" title="下移">${ICON_DOWN}</button>
+                        <button type="button" class="btn-icon danger" onclick="deleteTreeNode([${pathArr.join(',')}])" title="從目錄移除">${ICON_DEL}</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleCollapse(e, pathKey) {
+            e.stopPropagation();
+            if (state.collapsedPaths.has(pathKey)) state.collapsedPaths.delete(pathKey);
+            else state.collapsedPaths.add(pathKey);
+            renderTree();
+        }
+
+        // =========================================================
+        // 樹狀編輯指令
+        // =========================================================
+        function addRootFolder() {
+            AdminModal.show({
+                type: 'prompt',
+                title: '新增根資料夾',
+                desc: '請輸入資料夾名稱（例如：高中英文、國中課內教材）：',
+                placeholder: '資料夾名稱',
+                confirmText: '建立',
+                onConfirm: (name) => {
+                    const clean = (name || '').trim();
+                    if (!clean) return;
+                    state.categories.push({ name: clean, children: [] });
+                    state.targetFolderPath = [state.categories.length - 1];
+                    markDirty();
+                    renderAll();
+                }
+            });
+        }
+
+        function addSubfolder(pathArr) {
+            const targetFolder = getNodeByPath(pathArr);
+            if (!targetFolder || !Array.isArray(targetFolder.children)) return;
+
+            AdminModal.show({
+                type: 'prompt',
+                title: '新增子資料夾',
+                desc: `在「<strong>${AdminCore.escapeHtml(targetFolder.name)}</strong>」內建立子資料夾：`,
+                placeholder: '子資料夾名稱',
+                confirmText: '建立',
+                onConfirm: (name) => {
+                    const clean = (name || '').trim();
+                    if (!clean) return;
+                    state.collapsedPaths.delete(pathArr.join('-'));
+                    targetFolder.children.push({ name: clean, children: [] });
+                    state.targetFolderPath = [...pathArr, targetFolder.children.length - 1];
+                    markDirty();
+                    renderAll();
+                }
+            });
+        }
+
+        function renameFolder(pathArr) {
+            const folder = getNodeByPath(pathArr);
+            if (!folder) return;
+
+            AdminModal.show({
+                type: 'prompt',
+                title: '重新命名資料夾',
+                desc: '請輸入新的資料夾名稱：',
+                defaultVal: folder.name,
+                confirmText: '修改',
+                onConfirm: (newName) => {
+                    const clean = (newName || '').trim();
+                    if (!clean) return;
+                    folder.name = clean;
+                    markDirty();
+                    renderAll();
+                }
+            });
+        }
+
+        function moveTreeNode(pathArr, dir) {
+            const info = getParentArrayAndIndex(pathArr);
+            if (!info) return;
+            const { parentArr, index } = info;
+            const next = index + dir;
+            if (next < 0 || next >= parentArr.length) return;
+
+            [parentArr[index], parentArr[next]] = [parentArr[next], parentArr[index]];
+            if (state.targetFolderPath && state.targetFolderPath.join('-') === pathArr.join('-')) {
+                state.targetFolderPath = [...pathArr.slice(0, -1), next];
+            }
+            markDirty();
+            renderAll();
+        }
+
+        function deleteTreeNode(pathArr) {
+            const info = getParentArrayAndIndex(pathArr);
+            if (!info) return;
+            const node = info.parentArr[info.index];
+            const isFolder = Array.isArray(node.children);
+
+            const executeDelete = () => {
+                info.parentArr.splice(info.index, 1);
+                if (state.targetFolderPath && state.targetFolderPath.join('-').startsWith(pathArr.join('-'))) {
+                    state.targetFolderPath = null;
+                }
+                markDirty();
+                renderAll();
+            };
+
+            if (isFolder && node.children.length > 0) {
+                AdminModal.show({
+                    type: 'danger',
+                    title: '移除資料夾',
+                    desc: `資料夾「<strong>${AdminCore.escapeHtml(node.name)}</strong>」內還有 ${node.children.length} 個項目，確定要從目錄中移除嗎？（僅移除目錄分類，不會刪除課程本身）`,
+                    confirmText: '確認移除',
+                    onConfirm: executeDelete
+                });
+            } else {
+                executeDelete();
+            }
+        }
+
+        // =========================================================
+        // 右側課程池與加入邏輯
+        // =========================================================
+        function collectAllAssignedIds(nodes = state.categories) {
+            const ids = new Set();
+            nodes.forEach(n => {
+                if (n.id) ids.add(n.id);
+                if (Array.isArray(n.children)) {
+                    collectAllAssignedIds(n.children).forEach(id => ids.add(id));
+                }
+            });
+            return ids;
+        }
+
+        function renderLessonPool() {
+            const body = document.getElementById('pool-body');
+            const filterSrc = document.getElementById('pool-source-filter').value;
+            const query = (document.getElementById('pool-search').value || '').trim().toLowerCase();
+            const unassignedOnly = document.getElementById('chk-unassigned-only').checked;
+
+            const srcMap = new Map(state.sources.map(s => [s.id, s.name]));
+            const assignedSet = collectAllAssignedIds();
+
+            const filtered = state.lessons.filter(l => {
+                if (filterSrc !== 'all' && l.source_id !== filterSrc) return false;
+                if (unassignedOnly && assignedSet.has(l.id)) return false;
+                if (query) {
+                    const text = `${l.unit_name} ${l.title} ${srcMap.get(l.source_id) || ''}`.toLowerCase();
+                    if (!text.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                body.innerHTML = `<div style="padding: 32px 12px; text-align: center; color: var(--color-text-muted); font-size: 13px; font-weight: 700;">無符合的課程項目</div>`;
+                return;
+            }
+
+            body.innerHTML = filtered.map(l => {
+                const isAssigned = assignedSet.has(l.id);
+                const srcName = srcMap.get(l.source_id) || '未指定版本';
+                return `
+                    <button type="button" class="pool-lesson-btn" onclick="addLessonToTarget('${l.id}')">
+                        <div class="pool-lesson-info">
+                            <span class="pool-lesson-name">${AdminCore.escapeHtml(l.unit_name)} · ${AdminCore.escapeHtml(l.title)}</span>
+                            <span class="pool-lesson-sub">${AdminCore.escapeHtml(srcName)}</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            ${isAssigned ? '<span class="badge badge-success">已歸類</span>' : '<span class="badge badge-primary">加入</span>'}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function addLessonToTarget(lessonId) {
+            const lesson = state.lessons.find(l => l.id === lessonId);
+            if (!lesson) return;
+
+            let targetArr = state.categories;
+            if (state.targetFolderPath && state.targetFolderPath.length > 0) {
+                const folder = getNodeByPath(state.targetFolderPath);
+                if (folder && Array.isArray(folder.children)) {
+                    targetArr = folder.children;
+                    state.collapsedPaths.delete(state.targetFolderPath.join('-'));
+                }
+            }
+
+            if (targetArr.some(item => item.id === lessonId)) {
+                AdminToast.show("目前目標位置已包含此課次", "info");
+                return;
+            }
+
+            targetArr.push({
+                id: lesson.id,
+                unit_name: lesson.unit_name,
+                title: lesson.title
+            });
+
+            markDirty();
+            renderAll();
+        }
+
+        // =========================================================
+        // 智慧批次工具
+        // =========================================================
+        function autoBuildBySources() {
+            const proceed = () => {
+                const tree = [];
+                state.sources.forEach(src => {
+                    const matched = state.lessons.filter(l => l.source_id === src.id);
+                    if (matched.length > 0) {
+                        tree.push({
+                            name: src.name,
+                            children: matched.map(l => ({
+                                id: l.id,
+                                unit_name: l.unit_name,
+                                title: l.title
+                            }))
+                        });
+                    }
+                });
+                state.categories = tree;
+                state.targetFolderPath = null;
+                markDirty();
+                renderAll();
+                AdminToast.show("已依據教材版本自動建置目錄", "success");
+            };
+
+            if (state.categories.length > 0) {
+                AdminModal.show({
+                    type: 'danger',
+                    title: '覆蓋現有目錄確認',
+                    desc: '依版本自動生成將會重新產生整個目錄樹並取代目前排列，確定要繼續嗎？',
+                    confirmText: '確認生成',
+                    onConfirm: proceed
+                });
+            } else {
+                proceed();
+            }
+        }
+
+        function syncLessonTitlesInTree() {
+            const lessonMap = new Map(state.lessons.map(l => [l.id, l]));
+            let updatedCount = 0;
+
+            const walk = (nodes) => {
+                nodes.forEach(n => {
+                    if (n.id) {
+                        const dbItem = lessonMap.get(n.id);
+                        if (dbItem && (n.unit_name !== dbItem.unit_name || n.title !== dbItem.title)) {
+                            n.unit_name = dbItem.unit_name;
+                            n.title = dbItem.title;
+                            updatedCount++;
+                        }
+                    } else if (Array.isArray(n.children)) {
+                        walk(n.children);
+                    }
+                });
+            };
+
+            walk(state.categories);
+            if (updatedCount > 0) {
+                markDirty();
+                renderAll();
+                AdminToast.show(`已同步更新 ${updatedCount} 筆課次標題`, "success");
+            } else {
+                AdminToast.show("目錄內所有課次標題皆已是最新狀態", "info");
+            }
+        }
+
+        // =========================================================
+        // 一鍵儲存至 Supabase
+        // =========================================================
+        async function saveCatalog() {
+            const btn = document.getElementById('btn-save-catalog');
+            btn.disabled = true;
+            btn.querySelector('span').textContent = '儲存中...';
+
+            try {
+                const { supabase } = await AdminCore.verifyWriteAccess();
+
+                const { error } = await supabase
+                    .from('download_catalogs')
+                    .upsert({
+                        subject: state.subject,
+                        catalog_data: { categories: state.categories },
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'subject' });
+
+                if (error) throw error;
+
+                clearDirty();
+                AdminToast.show("下載目錄結構已一鍵儲存", "success");
+            } catch (err) {
+                console.error("儲存目錄失敗:", err);
+                AdminToast.show("儲存失敗：" + err.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.querySelector('span').textContent = '一鍵儲存目錄';
+            }
+        }
+    </script>
+</body>
+</html>

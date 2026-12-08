@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#0b76d1">
+    <title>管理儀表板｜樂知學 管理中心</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .stat-sub {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+            margin-top: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .module-nav-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-medium);
+            padding: 22px;
+            box-shadow: var(--shadow-small);
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+        }
+
+        .module-nav-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-medium);
+            border-color: #cbdce9;
+        }
+
+        .module-nav-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--color-primary-light);
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .module-nav-icon.cn {
+            background: var(--color-cn-light);
+            color: var(--color-cn);
+        }
+
+        .module-nav-icon.success {
+            background: var(--color-success-light);
+            color: var(--color-success);
+        }
+
+        .module-nav-icon.warn {
+            background: var(--color-warning-light);
+            color: #b45309;
+        }
+
+        .module-nav-icon svg {
+            width: 22px !important;
+            height: 22px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2px;
+        }
+
+        .module-nav-body {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .module-nav-body h3 {
+            margin: 0 0 4px;
+            font-size: 16px;
+            font-weight: 850;
+            color: var(--color-text);
+        }
+
+        .module-nav-body p {
+            margin: 0;
+            font-size: 12.5px;
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+        }
+
+        .recent-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .recent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .recent-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid #f1f5f9;
+            background: #fafcff;
+            transition: all var(--transition-fast);
+        }
+
+        .recent-row:hover {
+            background: #fff;
+            border-color: var(--color-primary-border);
+        }
+
+        .recent-row-left {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .recent-row-title {
+            font-size: 14px;
+            font-weight: 750;
+            color: var(--color-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .recent-row-meta {
+            font-size: 11.5px;
+            color: var(--color-text-muted);
+            font-weight: 650;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .empty-mini {
+            padding: 28px 16px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--color-text-muted);
+        }
+
+        @media (max-width: 980px) {
+            .modules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .recent-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 650px) {
+            .modules-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="auth-checking" data-page="dashboard">
+
+    <header class="admin-header" data-subtitle="管理總覽儀表板"></header>
+
+    <main class="admin-main">
+        <!-- 歡迎總覽卡 -->
+        <section class="dna-hero-card">
+            <div class="hero-content">
+                <span class="hero-pill">即時雲端資料庫管理</span>
+                <h1 class="hero-title" id="welcome-title">歡迎回來，管理員</h1>
+                <p class="hero-desc">透過視覺化編輯工具一鍵修改教材、公告與系統設定，變更將即時同步至所有學員裝置。</p>
+            </div>
+            <div class="hero-actions">
+                <a href="announcements.html" class="btn btn-outline">
+                    <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <span>發布公告</span>
+                </a>
+                <a href="english.html" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>編輯課程內容</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- 即時資料庫數據統計 -->
+        <section class="stats-grid" aria-label="平台統計數據">
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-label">註冊學員總數</span>
+                    <span class="stat-icon">
+                        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    </span>
+                </div>
+                <div class="stat-value" id="stat-users">--</div>
+                <div class="stat-sub" id="stat-checkin-today">今日簽到：-- 人</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-label">英文教材課次</span>
+                    <span class="stat-icon">
+                        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    </span>
+                </div>
+                <div class="stat-value" id="stat-en-lessons">--</div>
+                <div class="stat-sub" id="stat-en-sources">共 -- 個教材版本</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-label">國文教材課次</span>
+                    <span class="stat-icon cn">
+                        <svg viewBox="0 0 24 24"><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                    </span>
+                </div>
+                <div class="stat-value" id="stat-cn-lessons">--</div>
+                <div class="stat-sub" id="stat-cn-sources">共 -- 個教材版本</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <span class="stat-label">上架中公告</span>
+                    <span class="stat-icon success">
+                        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    </span>
+                </div>
+                <div class="stat-value" id="stat-annos">--</div>
+                <div class="stat-sub" id="stat-redeems">有效兌換碼：-- 組</div>
+            </div>
+        </section>
+
+        <!-- 五大功能模組通道 -->
+        <section class="modules-grid" aria-label="管理模組">
+            <a href="announcements.html" class="module-nav-card">
+                <div class="module-nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                </div>
+                <div class="module-nav-body">
+                    <h3>公告管理中心</h3>
+                    <p>新增、排程、置頂與上下架公告，支援 Markdown 即時預覽與橫幅上傳。</p>
+                </div>
+            </a>
+
+            <a href="english.html" class="module-nav-card">
+                <div class="module-nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                </div>
+                <div class="module-nav-body">
+                    <h3>英文教材管理</h3>
+                    <p>管理版本與單元，視覺化編輯單字庫、課文句對、翻譯與克漏字題組。</p>
+                </div>
+            </a>
+
+            <a href="chinese.html" class="module-nav-card">
+                <div class="module-nav-icon cn">
+                    <svg viewBox="0 0 24 24"><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                </div>
+                <div class="module-nav-body">
+                    <h3>國文教材管理</h3>
+                    <p>管理國文課文與語譯、字詞註釋編號、作者履歷與課文賞析內容。</p>
+                </div>
+            </a>
+
+            <a href="catalogs.html" class="module-nav-card">
+                <div class="module-nav-icon warn">
+                    <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                </div>
+                <div class="module-nav-body">
+                    <h3>下載目錄配置</h3>
+                    <p>自訂下載中心的資料夾層級結構，自由將已建課程歸類至對應資料夾。</p>
+                </div>
+            </a>
+
+            <a href="redeem.html" class="module-nav-card">
+                <div class="module-nav-icon success">
+                    <svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3L15.5 7.5z"></path></svg>
+                </div>
+                <div class="module-nav-body">
+                    <h3>兌換代碼中心</h3>
+                    <p>建立專屬課程兌換序號、綁定多個指定課次並一鍵控制啟用與停用。</p>
+                </div>
+            </a>
+        </section>
+
+        <!-- 近期動態雙欄 -->
+        <section class="recent-grid">
+            <div class="panel-card">
+                <div class="panel-heading">
+                    <h2>
+                        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                        近期公告紀錄
+                    </h2>
+                    <a href="announcements.html" class="btn btn-outline btn-sm">管理全部</a>
+                </div>
+                <div class="recent-list" id="recent-annos-list">
+                    <div class="empty-mini">讀取公告中...</div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-heading">
+                    <h2>
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        近期更新課程
+                    </h2>
+                    <a href="english.html" class="btn btn-outline btn-sm">教材列表</a>
+                </div>
+                <div class="recent-list" id="recent-lessons-list">
+                    <div class="empty-mini">讀取課程中...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/admin-core.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', initDashboard);
+
+        function getLocalTodayStr() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        async function initDashboard() {
+            try {
+                const { profile, supabase } = await AdminCore.ready();
+                document.getElementById('welcome-title').textContent = `歡迎回來，${profile.username || '管理員'}`;
+
+                const todayStr = getLocalTodayStr();
+
+                const [
+                    usersRes,
+                    todayCheckinRes,
+                    enLessonsCountRes,
+                    enSourcesCountRes,
+                    cnLessonsCountRes,
+                    cnSourcesCountRes,
+                    annosCountRes,
+                    redeemsCountRes,
+                    recentAnnosRes,
+                    recentEnRes,
+                    recentCnRes
+                ] = await Promise.all([
+                    supabase.from('profiles').select('id', { count: 'exact', head: true }),
+                    supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('last_checkin_date', todayStr),
+                    supabase.from('english_lessons').select('id', { count: 'exact', head: true }),
+                    supabase.from('english_sources').select('id', { count: 'exact', head: true }),
+                    supabase.from('chinese_lessons').select('id', { count: 'exact', head: true }),
+                    supabase.from('chinese_sources').select('id', { count: 'exact', head: true }),
+                    supabase.from('announcements').select('id', { count: 'exact', head: true }).eq('is_published', true),
+                    supabase.from('redeem_codes').select('code', { count: 'exact', head: true }).eq('is_active', true),
+                    supabase.from('announcements').select('id, title, category, is_published, is_pinned, created_at').order('created_at', { ascending: false }).limit(5),
+                    supabase.from('english_lessons').select('id, unit_name, title, is_published, updated_at').order('updated_at', { ascending: false }).limit(4),
+                    supabase.from('chinese_lessons').select('id, unit_name, title, is_published, updated_at').order('updated_at', { ascending: false }).limit(4)
+                ]);
+
+                document.getElementById('stat-users').textContent = usersRes.count ?? 0;
+                document.getElementById('stat-checkin-today').textContent = `今日簽到：${todayCheckinRes.count ?? 0} 人`;
+
+                document.getElementById('stat-en-lessons').textContent = enLessonsCountRes.count ?? 0;
+                document.getElementById('stat-en-sources').textContent = `共 ${enSourcesCountRes.count ?? 0} 個教材版本`;
+
+                document.getElementById('stat-cn-lessons').textContent = cnLessonsCountRes.count ?? 0;
+                document.getElementById('stat-cn-sources').textContent = `共 ${cnSourcesCountRes.count ?? 0} 個教材版本`;
+
+                document.getElementById('stat-annos').textContent = annosCountRes.count ?? 0;
+                document.getElementById('stat-redeems').textContent = `有效兌換碼：${redeemsCountRes.count ?? 0} 組`;
+
+                renderRecentAnnos(recentAnnosRes.data || []);
+                renderRecentLessons(recentEnRes.data || [], recentCnRes.data || []);
+
+            } catch (err) {
+                console.error("儀表板載入失敗:", err);
+                AdminToast.show("載入統計資料時發生錯誤", "error");
+            }
+        }
+
+        function renderRecentAnnos(list) {
+            const box = document.getElementById('recent-annos-list');
+            if (list.length === 0) {
+                box.innerHTML = `<div class="empty-mini">目前尚無公告紀錄</div>`;
+                return;
+            }
+
+            const catNames = { notice: '重要通知', update: '功能更新', event: '學習活動', alert: '緊急公告' };
+            box.innerHTML = list.map(item => {
+                const dateStr = new Date(item.created_at).toLocaleDateString('zh-TW');
+                const statusBadge = item.is_published
+                    ? `<span class="badge badge-success">已上架</span>`
+                    : `<span class="badge badge-muted">草稿</span>`;
+                return `
+                    <a href="announcements.html?id=${encodeURIComponent(item.id)}" class="recent-row">
+                        <div class="recent-row-left">
+                            <span class="recent-row-title">${AdminCore.escapeHtml(item.title)}</span>
+                            <span class="recent-row-meta">
+                                <span>${catNames[item.category] || '通知'}</span>
+                                <span>${dateStr}</span>
+                            </span>
+                        </div>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            ${item.is_pinned ? '<span class="badge badge-warning">置頂</span>' : ''}
+                            ${statusBadge}
+                        </div>
+                    </a>
+                `;
+            }).join('');
+        }
+
+        function renderRecentLessons(enList, cnList) {
+            const box = document.getElementById('recent-lessons-list');
+            const combined = [
+                ...enList.map(l => ({ ...l, subject: 'english' })),
+                ...cnList.map(l => ({ ...l, subject: 'chinese' }))
+            ]
+                .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+                .slice(0, 5);
+
+            if (combined.length === 0) {
+                box.innerHTML = `<div class="empty-mini">目前尚無課程紀錄</div>`;
+                return;
+            }
+
+            box.innerHTML = combined.map(item => {
+                const dateStr = new Date(item.updated_at).toLocaleDateString('zh-TW');
+                const isEn = item.subject === 'english';
+                const targetUrl = `${isEn ? 'english.html' : 'chinese.html'}?id=${encodeURIComponent(item.id)}`;
+                return `
+                    <a href="${targetUrl}" class="recent-row">
+                        <div class="recent-row-left">
+                            <span class="recent-row-title">${AdminCore.escapeHtml(item.unit_name)} · ${AdminCore.escapeHtml(item.title)}</span>
+                            <span class="recent-row-meta">
+                                <span class="badge ${isEn ? 'badge-primary' : 'badge-cn'}">${isEn ? '英文' : '國文'}</span>
+                                <span>更新於 ${dateStr}</span>
+                            </span>
+                        </div>
+                        <span class="badge ${item.is_published ? 'badge-success' : 'badge-muted'}">${item.is_published ? '已發布' : '未發布'}</span>
+                    </a>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
