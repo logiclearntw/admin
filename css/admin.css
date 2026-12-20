@@ -86,27 +86,139 @@ svg {
 }
 
 /* =========================================================
-   1. 權限檢查遮罩 (Auth Gate Mask)
+   1. 權限檢查遮罩與翻書載入動畫 (Auth Gate & Book Loader)
    ========================================================= */
 .admin-auth-mask {
     position: fixed;
     inset: 0;
     z-index: 99999;
-    background: var(--color-background);
+    background: #ffffff;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    color: var(--color-text-muted);
-    font-weight: 700;
-    font-size: 14px;
-    transition: opacity 0.25s ease;
+    transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+                visibility 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .admin-auth-mask.hidden {
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
+}
+
+.loader-logo-wrap {
+    position: relative;
+    width: 120px;
+    animation: bookFloat 2.6s ease-in-out infinite;
+}
+
+.loader-logo-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.loader-shadow {
+    width: 72px;
+    height: 10px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(2, 128, 255, 0.24) 0%,
+        rgba(2, 128, 255, 0) 72%
+    );
+    animation: shadowPulse 2.6s ease-in-out infinite;
+}
+
+.book-page {
+    transform-origin: 120px 208px;
+    will-change: transform, opacity;
+}
+
+.page-outer-left {
+    animation: fanOuterLeft 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.page-inner-left {
+    animation: fanInnerLeft 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    animation-delay: 0.14s;
+}
+
+.page-inner-right {
+    animation: fanInnerRight 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    animation-delay: 0.28s;
+}
+
+.page-outer-right {
+    animation: fanOuterRight 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    animation-delay: 0.42s;
+}
+
+@keyframes bookFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-7px); }
+}
+
+@keyframes shadowPulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50%      { transform: scale(0.78); opacity: 0.45; }
+}
+
+@keyframes fanOuterLeft {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    35%      { transform: rotate(-5.5deg) scale(0.985, 1.02); }
+    68%      { transform: rotate(2deg) scale(1.01, 0.99); }
+}
+
+@keyframes fanInnerLeft {
+    0%, 100% { transform: rotate(0deg) scale(1); opacity: 1; }
+    35%      { transform: rotate(-9deg) scale(0.96, 1.03); opacity: 0.88; }
+    68%      { transform: rotate(4.5deg) scale(1.01, 0.99); opacity: 1; }
+}
+
+@keyframes fanInnerRight {
+    0%, 100% { transform: rotate(0deg) scale(1); opacity: 1; }
+    35%      { transform: rotate(9deg) scale(0.96, 1.03); opacity: 0.88; }
+    68%      { transform: rotate(-4.5deg) scale(1.01, 0.99); opacity: 1; }
+}
+
+@keyframes fanOuterRight {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    35%      { transform: rotate(5.5deg) scale(0.985, 1.02); }
+    68%      { transform: rotate(-2deg) scale(1.01, 0.99); }
+}
+
+.loader-progress {
+    width: 110px;
+    height: 3px;
+    margin-top: 22px;
+    border-radius: 999px;
+    background-color: #e6f4ff;
+    overflow: hidden;
+}
+
+.loader-progress-bar {
+    width: 42%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #8fe0ff 0%, #0280ff 100%);
+    animation: progressSlide 1.5s ease-in-out infinite;
+}
+
+@keyframes progressSlide {
+    0%   { transform: translateX(-110%); }
+    100% { transform: translateX(260%); }
+}
+
+.loader-text {
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #5b8cb8;
 }
 
 .spinner-ring {
@@ -120,6 +232,16 @@ svg {
 
 @keyframes adminSpin {
     100% { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loader-logo-wrap,
+    .loader-shadow,
+    .book-page,
+    .loader-progress-bar,
+    .spinner-ring {
+        animation: none !important;
+    }
 }
 
 /* =========================================================

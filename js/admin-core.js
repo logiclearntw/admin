@@ -1,7 +1,7 @@
 /**
- * 樂知學 管理中心 - 核心安全閘道、共用介面、PWA 註冊與自動暫存引擎 (js/admin-core.js)
+ * 樂知學 管理中心 - 核心安全閘道、智慧過渡動畫、PWA 註冊與自動暫存引擎 (js/admin-core.js)
  * 安全設計：
- * Layer 1: Anti-Flash 全畫面鎖定遮罩
+ * Layer 1: Anti-Flash 安全驗證遮罩 (超過 200ms 才淡入翻書過渡動畫，快載直接無感放行)
  * Layer 2: 初次進入工作階段時向 Auth 伺服器 (getUser) 與 profiles.role === 'admin' 完整核驗一次
  * Layer 3: 同工作階段記憶已驗證身分 (sessionStorage)，保持登入期間切換分頁與存檔不重複打擾
  * Layer 4: 危險操作防誤觸確認鎖 (requireMatchText)
@@ -12,6 +12,7 @@
 (function () {
     const SESSION_CACHE_KEY = 'logic_admin_verified_session';
     const DRAFT_PREFIX = 'logic_admin_draft_';
+    const LOADER_REVEAL_DELAY_MS = 200;
 
     let resolveReadyFn = null;
     let rejectReadyFn = null;
@@ -21,6 +22,31 @@
     });
 
     let currentSessionData = null;
+    let loaderRevealTimer = null;
+    let loaderDidShow = false;
+
+    const LOADER_HTML = `
+        <div class="loader-logo-wrap">
+            <svg class="loader-logo-svg" viewBox="0 0 240 212" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <g class="book-page page-outer-left">
+                    <path d="M 0,27 C 82,25 152,74 144,180 L 120,208 C 86,174 42,164 0,171 Z" fill="#0280FF" />
+                </g>
+                <g class="book-page page-inner-left">
+                    <path d="M 28,0 C 96,9 162,72 158,181 Q 140,196 120,208 C 94,164 62,145 28,143 Z" fill="#6FD8FF" fill-opacity="0.72" />
+                </g>
+                <g class="book-page page-inner-right">
+                    <path d="M 212,0 C 144,9 82,66 82,162 C 95,176 108,190 120,208 C 146,166 178,146 212,143 Z" fill="#35B7FF" fill-opacity="0.76" />
+                    <path d="M 212,28 C 154,40 105,82 96,175 L 120,208 C 146,166 178,146 212,143 Z" fill="#9BE4FF" fill-opacity="0.58" />
+                </g>
+                <g class="book-page page-outer-right">
+                    <path d="M 223,27 L 240,27 L 240,171 C 198,164 154,174 120,208 Q 134,191 144,180 C 172,162 198,154 223,154 Z" fill="#8FE0FF" />
+                </g>
+            </svg>
+        </div>
+        <div class="loader-shadow"></div>
+        <div class="loader-progress"><div class="loader-progress-bar"></div></div>
+        <p class="loader-text">VERIFYING</p>
+    `;
 
     // 24x24 標準線性向量圖示庫
     const ICONS = {
@@ -371,31 +397,53 @@
     }
 
     // =========================================================
-    // 3. 單次認證與工作階段安全機制
+    // 3. 單次認證與工作階段安全機制 (快載無感放行)
     // =========================================================
     function ensureAuthMask() {
         let mask = document.getElementById('admin-auth-mask');
-        if (!mask && !isLoginPage()) {
+        if (!mask && !isLoginPage() && document.body) {
             mask = document.createElement('div');
             mask.id = 'admin-auth-mask';
             mask.className = 'admin-auth-mask';
-            mask.innerHTML = `
-                <div class="spinner-ring"></div>
-                <div>正在驗證管理員身分...</div>
-            `;
+            mask.setAttribute('role', 'status');
+            mask.setAttribute('aria-live', 'polite');
+            mask.innerHTML = `<div class="admin-loader-inner" style="display:flex;flex-direction:column;align-items:center;opacity:0;transition:opacity 0.25s ease;">${LOADER_HTML}</div>`;
             document.body.prepend(mask);
+
+            // 若驗證超過 200ms 才顯示翻書過渡動畫，避免正常換頁閃爍
+            loaderRevealTimer = setTimeout(() => {
+                const inner = mask.querySelector('.admin-loader-inner');
+                if (inner) {
+                    loaderDidShow = true;
+                    inner.style.opacity = '1';
+                }
+            }, LOADER_REVEAL_DELAY_MS);
         }
         return mask;
     }
 
-    function unlockPageMask() {
+    function unlockPageMask(forceImmediate = false) {
+        if (loaderRevealTimer) {
+            clearTimeout(loaderRevealTimer);
+            loaderRevealTimer = null;
+        }
         document.body.classList.remove('auth-checking');
         const mask = document.getElementById('admin-auth-mask');
-        if (mask) {
-            mask.classList.add('hidden');
-            setTimeout(() => mask.remove(), 260);
+        if (!mask) return;
+
+        // 若動畫還沒來得及出現或強制立即解鎖，直接移除遮罩零延遲放行
+        if (forceImmediate || !loaderDidShow) {
+            mask.remove();
+            return;
         }
+
+        mask.classList.add('hidden');
+        setTimeout(() => { if (mask.parentNode) mask.remove(); }, 460);
     }
+
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted) unlockPageMask(true);
+    });
 
     function clearVerifiedCache() {
         sessionStorage.removeItem(SESSION_CACHE_KEY);
@@ -498,7 +546,7 @@
             if (check.reason === 'unauthorized' && window.supabaseClient) {
                 try { await window.supabaseClient.auth.signOut(); } catch (e) {}
             }
-            unlockPageMask();
+            unlockPageMask(true);
             return;
         }
 
