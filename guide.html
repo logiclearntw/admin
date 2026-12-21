@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="manifest.json">
+    <title>官方文獻管理｜樂知學 管理中心</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        .editor-actions-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mode-seg {
+            display: inline-flex;
+            background: #f1f5f9;
+            padding: 3px;
+            border-radius: 9px;
+            gap: 2px;
+        }
+
+        .mode-seg-btn {
+            border: none;
+            background: transparent;
+            padding: 6px 12px;
+            border-radius: 7px;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: var(--color-text-secondary);
+            transition: all var(--transition-fast);
+        }
+
+        .mode-seg-btn.active {
+            background: #fff;
+            color: var(--color-primary);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill-btn {
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            padding: 4px 10px;
+            border-radius: 7px;
+            font-size: 11.5px;
+            font-weight: 750;
+            transition: all var(--transition-fast);
+        }
+
+        .filter-pill-btn.active {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #fff;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 0.6fr;
+            gap: 14px;
+        }
+
+        .slug-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slug-row .form-control {
+            flex: 1;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 13.5px;
+        }
+
+        /* 黏性格式化工具列 */
+        .md-toolbar {
+            position: sticky;
+            top: 122px;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+            padding: 8px 10px;
+            background: rgba(248, 250, 252, 0.96);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1.5px solid var(--color-border);
+            border-bottom: none;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .md-tool-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 9px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--color-text-secondary);
+            font-size: 12px;
+            font-weight: 750;
+            transition: all var(--transition-fast);
+        }
+
+        .md-tool-btn:hover {
+            background: #fff;
+            border-color: var(--color-border);
+            color: var(--color-primary);
+        }
+
+        .md-tool-btn svg {
+            width: 15px !important;
+            height: 15px !important;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            flex-shrink: 0;
+            pointer-events: none;
+        }
+
+        .toolbar-sep {
+            width: 1px;
+            height: 18px;
+            background: var(--color-border);
+            margin: 0 3px;
+        }
+
+        /* 所見即所得編輯畫布 */
+        .doc-wysiwyg-editor {
+            min-height: 420px;
+            padding: 26px 28px;
+            border: 1.5px solid var(--color-border);
+            border-radius: 0 0 12px 12px;
+            background: #ffffff;
+            outline: none;
+            font-size: 15.5px;
+            line-height: 1.85;
+            color: #334155;
+            word-break: break-word;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .doc-wysiwyg-editor:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(11, 118, 209, 0.1);
+        }
+
+        .doc-wysiwyg-editor h2 {
+            font-size: 20px;
+            font-weight: 850;
+            color: var(--color-text);
+            margin: 26px 0 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f1f5f9;
+            line-height: 1.35;
+        }
+        .doc-wysiwyg-editor h2:first-child { margin-top: 0; }
+
+        .doc-wysiwyg-editor h3 {
+            font-size: 17px;
+            font-weight: 800;
+            color: #1e293b;
+            margin: 20px 0 8px;
+            line-height: 1.4;
+        }
+
+        .doc-wysiwyg-editor h4 {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--color-text-secondary);
+            margin: 16px 0 6px;
+        }
+
+        .doc-wysiwyg-editor p {
+            margin: 0 0 12px;
+            min-height: 1.6em;
+        }
+
+        .doc-wysiwyg-editor ul,
+        .doc-wysiwyg-editor ol {
+            margin: 8px 0 14px;
+            padding-left: 24px;
+        }
+        .doc-wysiwyg-editor li { margin-bottom: 4px; }
+
+        .doc-wysiwyg-editor strong,
+        .doc-wysiwyg-editor b {
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .doc-wysiwyg-editor a {
+            color: var(--color-primary);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            font-weight: 700;
+        }
+
+        .doc-wysiwyg-editor code {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.88em;
+            color: #0f172a;
+        }
+
+        .doc-wysiwyg-editor blockquote {
+            margin: 14px 0;
+            padding: 10px 16px;
+            background: #f8fafc;
+            border-left: 4px solid #cbd5e1;
+            border-radius: 0 10px 10px 0;
+            color: #475569;
+        }
+
+        .doc-wysiwyg-editor hr {
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+            margin: 22px 0;
+        }
+
+        /* 互動元件：提示卡片 */
+        .editor-callout {
+            margin: 16px 0;
+            padding: 12px 16px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--color-primary-border);
+            border-left: 4px solid var(--color-primary);
+            background: #f8fbff;
+            position: relative;
+        }
+        .editor-callout[data-kind="important"] {
+            border-color: #ddd6fe;
+            border-left-color: #7c3aed;
+            background: #faf5ff;
+        }
+        .editor-callout[data-kind="warning"] {
+            border-color: #fde68a;
+            border-left-color: #d97706;
+            background: #fffbeb;
+        }
+
+        .callout-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .callout-kind-select {
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--color-text);
+            outline: none;
+        }
+
+        .callout-body {
+            outline: none;
+            font-size: 14.5px;
+            line-height: 1.7;
+            color: #334155;
+            min-height: 1.6em;
+        }
+
+        /* 互動元件：程式碼區塊 */
+        .editor-code-block {
+            margin: 16px 0;
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .code-block-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 12px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .code-lang-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 6px;
+            color: #e2e8f0;
+            padding: 2px 8px;
+            font-size: 11.5px;
+            font-family: monospace;
+            width: 100px;
+            outline: none;
+        }
+
+        .editor-code-block pre {
+            margin: 0;
+            padding: 14px 16px;
+            overflow-x: auto;
+        }
+
+        .editor-code-block pre code {
+            display: block;
+            background: transparent;
+            border: none;
+            padding: 0;
+            color: #e2e8f0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 13.5px;
+            line-height: 1.6;
+            outline: none;
+            min-height: 1.6em;
+            white-space: pre;
+        }
+
+        /* 互動元件：可視化表格 */
+        .editor-table-block {
+            margin: 16px 0;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .table-block-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 12px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--color-border);
+            flex-wrap: wrap;
+        }
+
+        .table-block-tools {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .btn-mini-ctrl {
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text-secondary);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 750;
+        }
+        .btn-mini-ctrl:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            background: var(--color-primary-light);
+        }
+        .btn-mini-ctrl.danger:hover {
+            border-color: var(--color-danger);
+            color: var(--color-danger);
+            background: var(--color-danger-light);
+        }
+
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .editor-table-block table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .editor-table-block th,
+        .editor-table-block td {
+            border: 1px solid #e2e8f0;
+            padding: 8px 12px;
+            min-width: 90px;
+            outline: none;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .editor-table-block th {
+            background: #f8fafc;
+            font-weight: 800;
+            color: var(--color-text);
+        }
+
+        .editor-table-block th:focus,
+        .editor-table-block td:focus {
+            background: #f0f7ff;
+            box-shadow: inset 0 0 0 2px var(--color-primary);
+        }
+
+        /* 互動元件：圖片區塊 */
+        .editor-figure {
+            margin: 18px 0;
+            padding: 12px;
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            background: #fafcff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .editor-figure img {
+            max-width: 100%;
+            max-height: 320px;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .figure-foot {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .figure-caption-inp {
+            flex: 1;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            border-radius: 7px;
+            padding: 5px 10px;
+            font-size: 12.5px;
+            color: var(--color-text);
+            outline: none;
+        }
+        .figure-caption-inp:focus { border-color: var(--color-primary); }
+
+        .btn-block-del {
+            border: none;
+            background: rgba(239, 68, 68, 0.12);
+            color: #dc2626;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-block-del:hover { background: #dc2626; color: #fff; }
+
+        /* Markdown 原始碼備援視圖 */
+        .raw-source-box {
+            display: none;
+        }
+
+        .raw-source-textarea {
+            min-height: 420px;
+            border-radius: 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 13.5px;
+            line-height: 1.65;
+        }
+
+        .draft-status-pill {
+            display: none;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #b45309;
+            background: var(--color-warning-light);
+            border: 1px solid #fde68a;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+        .draft-status-pill.show { display: inline-flex; }
+
+        /* 黏性固定操作列 */
+        .sticky-editor-dock {
+            position: sticky;
+            bottom: 14px;
+            z-index: 90;
+            margin-top: 22px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid #cbdce9;
+            box-shadow: 0 10px 28px rgba(28, 45, 64, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .dock-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        @media (max-width: 760px) {
+            .form-grid-3 { grid-template-columns: 1fr; }
+            .md-toolbar { top: 60px; }
+            .doc-wysiwyg-editor { padding: 18px 16px; }
+        }
+    </style>
+</head>
+<body class="auth-checking" data-page="guide">
+
+    <header class="admin-header" data-subtitle="官方文獻管理"></header>
+
+    <main class="admin-main">
+        <section class="dna-hero-card">
+            <div class="hero-content">
+                <span class="hero-pill">官方文獻與規範庫</span>
+                <h1 class="hero-title">官方文獻管理中心</h1>
+                <p class="hero-desc">直接在文字上即時反映 Markdown 格式（支援標題、粗斜體、表格、提示框與程式碼區塊），儲存後同步至主網站。</p>
+            </div>
+            <div class="hero-actions">
+                <button type="button" class="btn btn-primary" onclick="startCreateDoc()">
+                    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>建立新文獻</span>
+                </button>
+            </div>
+        </section>
+
+        <div class="split-workspace">
+            <!-- 左側文獻目錄 -->
+            <aside class="sidebar-list-card">
+                <div class="sidebar-list-head">
+                    <select id="doc-cat-filter" class="form-select" style="padding: 8px 10px; font-size: 13px;" onchange="renderSidebar()">
+                        <option value="all">全部分類</option>
+                    </select>
+                    <input type="text" id="doc-search" class="form-control" placeholder="搜尋標題或代稱..." oninput="renderSidebar()">
+                    <div class="filter-pills">
+                        <button type="button" class="filter-pill-btn active" onclick="setStatusFilter('all', this)">全部</button>
+                        <button type="button" class="filter-pill-btn" onclick="setStatusFilter('published', this)">已發布</button>
+                        <button type="button" class="filter-pill-btn" onclick="setStatusFilter('draft', this)">草稿</button>
+                    </div>
+                </div>
+                <div class="sidebar-list-body" id="doc-list-body">
+                    <div style="padding: 32px 12px; text-align: center; color: var(--color-text-muted); font-size: 13px; font-weight: 700;">讀取文獻中...</div>
+                </div>
+            </aside>
+
+            <!-- 右側編輯工作區 -->
+            <section class="panel-card">
+                <div class="panel-heading">
+                    <h2>
+                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                        <span id="editor-heading-title">建立新文獻</span>
+                        <span class="draft-status-pill" id="draft-status-pill">已自動暫存</span>
+                    </h2>
+
+                    <div class="editor-actions-bar">
+                        <div class="mode-seg">
+                            <button type="button" class="mode-seg-btn active" id="btn-mode-visual" onclick="switchEditorView('visual')">視覺編輯</button>
+                            <button type="button" class="mode-seg-btn" id="btn-mode-raw" onclick="switchEditorView('raw')">Markdown 原碼</button>
+                        </div>
+
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-discard-doc" disabled onclick="discardChanges()">
+                            <span>取消修改</span>
+                        </button>
+
+                        <button type="button" class="btn btn-danger-outline btn-sm" id="btn-delete-doc" style="display:none;" onclick="confirmDeleteDoc()">
+                            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                            <span>刪除</span>
+                        </button>
+
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-save-doc" onclick="saveDoc()">
+                            <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                            <span>一鍵儲存</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 基本欄位 -->
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label class="form-label" for="inp-title">文獻標題</label>
+                        <input type="text" id="inp-title" class="form-control" placeholder="例如：樂知學平台服務說明與架構總則" oninput="handleFormChange()">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="inp-category">文獻分類</label>
+                        <input type="text" id="inp-category" class="form-control" list="doc-cat-suggestions" placeholder="例如：平台總則" oninput="handleFormChange()">
+                        <datalist id="doc-cat-suggestions">
+                            <option value="平台總則"></option>
+                            <option value="規範與安全"></option>
+                            <option value="功能手冊"></option>
+                            <option value="更新紀錄"></option>
+                        </datalist>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="inp-sort">顯示排序</label>
+                        <input type="number" id="inp-sort" class="form-control" value="0" min="0" oninput="handleFormChange()">
+                    </div>
+                </div>
+
+                <div class="form-grid-2" style="margin-bottom: 16px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" for="inp-slug">固定網址代稱 (Slug)</label>
+                        <div class="slug-row">
+                            <input type="text" id="inp-slug" class="form-control" placeholder="例如：platform-charter" oninput="handleSlugInput(this)" spellcheck="false">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="autoGenerateSlug()">自動產生</button>
+                        </div>
+                        <span class="form-hint">僅限小寫英文、數字與連字號（-），供連結 ?doc=代稱 直接開啟</span>
+                    </div>
+
+                    <div class="switch-row">
+                        <div>
+                            <div style="font-size: 13.5px; font-weight: 800;">公開發布此文獻</div>
+                            <div class="form-hint">開啟後主網站官方文獻中心將立即顯示此文章</div>
+                        </div>
+                        <label class="switch-ui">
+                            <input type="checkbox" id="inp-published" checked onchange="handleFormChange()">
+                            <span class="switch-track"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="inp-summary">文獻摘要說明 (選填，顯示於文章頂部導言框)</label>
+                    <input type="text" id="inp-summary" class="form-control" placeholder="簡短說明此官方文獻的核心重點..." oninput="handleFormChange()">
+                </div>
+
+                <!-- 1. 即時所見即所得編輯區 -->
+                <div class="form-group" id="visual-editor-wrap">
+                    <label class="form-label">
+                        <span>文獻正文 (支援直接輸入 ## / ** / - / 1. / > / ``` 即時變換樣式)</span>
+                    </label>
+                    <div class="md-toolbar" id="md-toolbar">
+                        <button type="button" class="md-tool-btn" onclick="setActiveBlockTag('h2')">H2 章節</button>
+                        <button type="button" class="md-tool-btn" onclick="setActiveBlockTag('h3')">H3 子節</button>
+                        <button type="button" class="md-tool-btn" onclick="setActiveBlockTag('p')">內文</button>
+                        <span class="toolbar-sep"></span>
+                        <button type="button" class="md-tool-btn" onclick="execInlineCmd('bold')" title="粗體 (**)"><b>B</b></button>
+                        <button type="button" class="md-tool-btn" onclick="execInlineCmd('italic')" title="斜體 (*)"><i>I</i></button>
+                        <button type="button" class="md-tool-btn" onclick="execInlineCmd('underline')" title="底線 (__)"><u>U</u></button>
+                        <button type="button" class="md-tool-btn" onclick="execInlineCmd('strikeThrough')" title="刪除線 (~~)"><s>S</s></button>
+                        <button type="button" class="md-tool-btn" onclick="toggleInlineCode()" title="行內代碼 (`)">代碼</button>
+                        <span class="toolbar-sep"></span>
+                        <button type="button" class="md-tool-btn" onclick="insertListBlock(false)">項目清單</button>
+                        <button type="button" class="md-tool-btn" onclick="insertListBlock(true)">編號清單</button>
+                        <button type="button" class="md-tool-btn" onclick="setActiveBlockTag('blockquote')">引用</button>
+                        <button type="button" class="md-tool-btn" onclick="insertCalloutBlock('note')">提示框</button>
+                        <button type="button" class="md-tool-btn" onclick="insertTableBlock()">表格</button>
+                        <button type="button" class="md-tool-btn" onclick="insertCodeBlock()">代碼塊</button>
+                        <button type="button" class="md-tool-btn" onclick="insertHrBlock()">分隔線</button>
+                        <button type="button" class="md-tool-btn" onclick="openLinkModal()">連結</button>
+                        <button type="button" class="md-tool-btn" onclick="triggerDocImageUpload()">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                            <span>插圖</span>
+                        </button>
+                        <input type="file" id="file-doc-img" style="display:none;" accept="image/*" onchange="handleInlineImageUpload(event)">
+                    </div>
+                    <div id="doc-editor" class="doc-wysiwyg-editor" contenteditable="true" spellcheck="false">
+                        <p><br></p>
+                    </div>
+                </div>
+
+                <!-- 2. Markdown 原始碼檢視與貼上備援區 -->
+                <div class="form-group raw-source-box" id="raw-source-box">
+                    <label class="form-label" for="inp-raw-md">
+                        <span>Markdown 原始碼（修改後切換回「視覺編輯」將立即套用呈現）</span>
+                    </label>
+                    <textarea id="inp-raw-md" class="form-textarea raw-source-textarea" oninput="handleFormChange()"></textarea>
+                </div>
+
+                <!-- 底部黏性固定操作列 -->
+                <div class="sticky-editor-dock">
+                    <span class="form-hint" id="dock-slug-preview">文獻代稱：--</span>
+                    <div class="dock-right">
+                        <button type="button" class="btn btn-secondary btn-sm" id="dock-btn-discard" disabled onclick="discardChanges()">
+                            <span>取消修改</span>
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm" id="dock-btn-save" onclick="saveDoc()">
+                            <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                            <span>一鍵儲存</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/admin-core.js"></script>
+    <script>
+        const state = {
+            docs: [],
+            activeId: null,
+            statusFilter: 'all',
+            viewMode: 'visual',
+            isDirty: false,
+            savedRange: null
+        };
+
+        function getCurrentDraftKey() {
+            return state.activeId ? `guide_${state.activeId}` : 'guide_new';
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            setupVisualEditorListeners();
+            try {
+                await AdminCore.ready();
+                await fetchAllDocs();
+
+                const urlId = new URLSearchParams(window.location.search).get('id');
+                if (urlId && state.docs.some(d => d.id === urlId)) {
+                    selectDoc(urlId);
+                } else if (state.docs.length > 0) {
+                    selectDoc(state.docs[0].id);
+                } else {
+                    startCreateDoc();
+                }
+            } catch (err) {
+                console.error('初始化官方文獻管理失敗:', err);
+            }
+        }
+
+        async function fetchAllDocs() {
+            const { supabase } = await AdminCore.verifyWriteAccess();
+            const { data, error } = await supabase
+                .from('guide_documents')
+                .select('*')
+                .order('sort_order', { ascending: true })
+                .order('created_at', { ascending: true });
+
+            if (error) {
+                AdminToast.show('讀取官方文獻失敗：' + error.message, 'error');
+                return;
+            }
+
+            state.docs = data || [];
+            populateCategoryFilter();
+            renderSidebar();
+        }
+
+        function populateCategoryFilter() {
+            const sel = document.getElementById('doc-cat-filter');
+            const prev = sel.value;
+            const cats = Array.from(new Set(state.docs.map(d => d.category).filter(Boolean)));
+            sel.innerHTML = '<option value="all">全部分類</option>';
+            cats.forEach(c => sel.add(new Option(c, c)));
+            if (prev && (prev === 'all' || cats.includes(prev))) sel.value = prev;
+        }
+
+        function setStatusFilter(filter, btn) {
+            state.statusFilter = filter;
+            document.querySelectorAll('.filter-pill-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderSidebar();
+        }
+
+        function renderSidebar() {
+            const box = document.getElementById('doc-list-body');
+            const catFilter = document.getElementById('doc-cat-filter').value;
+            const query = (document.getElementById('doc-search').value || '').trim().toLowerCase();
+
+            const filtered = state.docs.filter(d => {
+                if (catFilter !== 'all' && d.category !== catFilter) return false;
+                if (state.statusFilter === 'published' && !d.is_published) return false;
+                if (state.statusFilter === 'draft' && d.is_published) return false;
+                if (query) {
+                    const text = `${d.title} ${d.category} ${d.slug}`.toLowerCase();
+                    if (!text.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                box.innerHTML = `<div style="padding: 32px 12px; text-align: center; color: var(--color-text-muted); font-size: 13px; font-weight: 700;">無符合條件的官方文獻</div>`;
+                return;
+            }
+
+            box.innerHTML = filtered.map(d => {
+                const isActive = d.id === state.activeId;
+                const hasDraft = AdminDraft.has(`guide_${d.id}`);
+
+                return `
+                    <div class="sidebar-item ${isActive ? 'active' : ''}" onclick="selectDoc('${d.id}')">
+                        <div class="sidebar-item-title">${AdminCore.escapeHtml(d.title)}</div>
+                        <div class="sidebar-item-meta">
+                            <span>${AdminCore.escapeHtml(d.category)} · #${d.sort_order}</span>
+                            <div style="display:flex; gap:4px;">
+                                ${hasDraft ? '<span class="badge badge-warning">有暫存</span>' : ''}
+                                <span class="badge ${d.is_published ? 'badge-success' : 'badge-muted'}">${d.is_published ? '已發布' : '草稿'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setDraftUIState(dirty, savedAt = null) {
+            state.isDirty = dirty;
+            const pill = document.getElementById('draft-status-pill');
+            const discardTop = document.getElementById('btn-discard-doc');
+            const discardDock = document.getElementById('dock-btn-discard');
+
+            discardTop.disabled = !dirty;
+            discardDock.disabled = !dirty;
+
+            if (dirty) {
+                const timeText = savedAt ? ` (${AdminDraft.formatTime(savedAt)})` : '';
+                pill.textContent = `已自動暫存${timeText}`;
+                pill.classList.add('show');
+            } else {
+                pill.classList.remove('show');
+            }
+        }
+
+        function getCurrentContentMarkdown() {
+            if (state.viewMode === 'raw') {
+                return document.getElementById('inp-raw-md').value;
+            }
+            return serializeEditorToMarkdown();
+        }
+
+        function readFormValues() {
+            return {
+                title: document.getElementById('inp-title').value,
+                category: document.getElementById('inp-category').value,
+                sort_order: document.getElementById('inp-sort').value,
+                slug: document.getElementById('inp-slug').value,
+                is_published: document.getElementById('inp-published').checked,
+                summary: document.getElementById('inp-summary').value,
+                content: getCurrentContentMarkdown()
+            };
+        }
+
+        function writeFormValues(v) {
+            document.getElementById('inp-title').value = v.title || '';
+            document.getElementById('inp-category').value = v.category || '平台總則';
+            document.getElementById('inp-sort').value = v.sort_order ?? 0;
+            document.getElementById('inp-slug').value = v.slug || '';
+            document.getElementById('inp-published').checked = v.is_published !== false;
+            document.getElementById('inp-summary').value = v.summary || '';
+            document.getElementById('inp-raw-md').value = v.content || '';
+            renderMarkdownIntoVisualEditor(v.content || '');
+            updateSlugPreview();
+        }
+
+        function updateSlugPreview() {
+            const slug = (document.getElementById('inp-slug').value || '').trim();
+            document.getElementById('dock-slug-preview').textContent = slug ? `文獻路徑：?doc=${slug}` : '文獻代稱：尚未設定';
+        }
+
+        function handleSlugInput(input) {
+            input.value = input.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-');
+            updateSlugPreview();
+            handleFormChange();
+        }
+
+        function autoGenerateSlug() {
+            const rawTitle = document.getElementById('inp-title').value.trim();
+            const ascii = rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28);
+            const stamp = Date.now().toString(36).slice(-5);
+            const slug = ascii ? `${ascii}-${stamp}` : `doc-${stamp}`;
+            document.getElementById('inp-slug').value = slug;
+            updateSlugPreview();
+            handleFormChange();
+        }
+
+        function handleFormChange() {
+            const record = AdminDraft.save(getCurrentDraftKey(), readFormValues());
+            setDraftUIState(true, record ? record.savedAt : Date.now());
+            renderSidebar();
+        }
+
+        function startCreateDoc() {
+            state.activeId = null;
+            document.getElementById('editor-heading-title').textContent = '建立新官方文獻';
+            document.getElementById('btn-delete-doc').style.display = 'none';
+
+            const savedDraft = AdminDraft.load('guide_new');
+            if (savedDraft && savedDraft.data) {
+                writeFormValues(savedDraft.data);
+                setDraftUIState(true, savedDraft.savedAt);
+                AdminToast.show('已還原未儲存的新建文獻草稿', 'info');
+            } else {
+                const maxOrder = state.docs.reduce((m, d) => Math.max(m, Number(d.sort_order) || 0), 0);
+                writeFormValues({
+                    title: '',
+                    category: '平台總則',
+                    sort_order: maxOrder + 1,
+                    slug: '',
+                    is_published: true,
+                    summary: '',
+                    content: ''
+                });
+                setDraftUIState(false);
+            }
+
+            switchEditorView('visual');
+            renderSidebar();
+        }
+
+        function selectDoc(id) {
+            const doc = state.docs.find(d => d.id === id);
+            if (!doc) return;
+
+            state.activeId = id;
+            document.getElementById('editor-heading-title').textContent = '編輯官方文獻';
+            document.getElementById('btn-delete-doc').style.display = 'inline-flex';
+
+            const savedDraft = AdminDraft.load(getCurrentDraftKey());
+            if (savedDraft && savedDraft.data) {
+                writeFormValues(savedDraft.data);
+                setDraftUIState(true, savedDraft.savedAt);
+                AdminToast.show('已還原此文獻的自動暫存草稿', 'info');
+            } else {
+                writeFormValues({
+                    title: doc.title || '',
+                    category: doc.category || '平台總則',
+                    sort_order: doc.sort_order ?? 0,
+                    slug: doc.slug || '',
+                    is_published: Boolean(doc.is_published),
+                    summary: doc.summary || '',
+                    content: doc.content || ''
+                });
+                setDraftUIState(false);
+            }
+
+            renderSidebar();
+        }
+
+        function discardChanges() {
+            const key = getCurrentDraftKey();
+            AdminModal.show({
+                type: 'danger',
+                title: '取消修改並還原',
+                desc: '確定要捨棄目前的編輯與本機自動暫存，還原為資料庫中的原始文獻內容嗎？',
+                confirmText: '確認還原',
+                onConfirm: () => {
+                    AdminDraft.clear(key);
+                    if (state.activeId) selectDoc(state.activeId);
+                    else startCreateDoc();
+                    AdminToast.show('已取消修改並還原內容', 'info');
+                }
+            });
+        }
+
+        function switchEditorView(mode) {
+            if (mode === state.viewMode) return;
+
+            if (mode === 'raw') {
+                document.getElementById('inp-raw-md').value = serializeEditorToMarkdown();
+                document.getElementById('visual-editor-wrap').style.display = 'none';
+                document.getElementById('raw-source-box').style.display = 'block';
+            } else {
+                renderMarkdownIntoVisualEditor(document.getElementById('inp-raw-md').value);
+                document.getElementById('raw-source-box').style.display = 'none';
+                document.getElementById('visual-editor-wrap').style.display = 'block';
+            }
+
+            state.viewMode = mode;
+            document.getElementById('btn-mode-visual').classList.toggle('active', mode === 'visual');
+            document.getElementById('btn-mode-raw').classList.toggle('active', mode === 'raw');
+        }
+
+        // =========================================================
+        // 所見即所得編輯器：即時 Markdown 快捷轉換與互動操作
+        // =========================================================
+        function setupVisualEditorListeners() {
+            const toolbar = document.getElementById('md-toolbar');
+            const editor = document.getElementById('doc-editor');
+
+            // 防止點擊工具列按鈕時失去選取反白
+            toolbar.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button')) e.preventDefault();
+            });
+
+            editor.addEventListener('input', () => {
+                ensureEditorNotEmpty();
+                handleLiveShortcuts();
+                handleFormChange();
+            });
+
+            editor.addEventListener('keydown', (e) => {
+                // 程式碼區塊內按 Enter 插入換行字元，不拆開 pre
+                const inCode = e.target.closest && e.target.closest('.editor-code-block pre code');
+                if (inCode) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        insertPlainTextAtCaret('\n');
+                        handleFormChange();
+                    }
+                    return;
+                }
+
+                // 表格單元格內按 Tab 跳下一格
+                const cell = getCaretBlockElement('th, td');
+                if (cell && e.key === 'Tab') {
+                    e.preventDefault();
+                    const table = cell.closest('table');
+                    const allCells = Array.from(table.querySelectorAll('th, td'));
+                    const idx = allCells.indexOf(cell);
+                    const nextIdx = e.shiftKey ? idx - 1 : idx + 1;
+                    if (allCells[nextIdx]) placeCaretAtEnd(allCells[nextIdx]);
+                    return;
+                }
+
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    const topBlock = getTopLevelBlockAtCaret();
+                    if (!topBlock) return;
+
+                    const rawText = (topBlock.textContent || '').replace(/\u200B/g, '').trim();
+
+                    // --- + Enter -> 分隔線
+                    if (/^(---|\*\*\*|___)$/.test(rawText) && topBlock.tagName === 'P') {
+                        e.preventDefault();
+                        const hr = document.createElement('hr');
+                        const nextP = createEmptyParagraph();
+                        topBlock.replaceWith(hr);
+                        hr.after(nextP);
+                        placeCaretAtStart(nextP);
+                        handleFormChange();
+                        return;
+                    }
+
+                    // ```lang + Enter -> 程式碼區塊
+                    const codeFenceM = rawText.match(/^```([a-zA-Z0-9_-]*)$/);
+                    if (codeFenceM && topBlock.tagName === 'P') {
+                        e.preventDefault();
+                        const codeBlock = createCodeBlockElement(codeFenceM[1] || 'text', '');
+                        topBlock.replaceWith(codeBlock);
+                        const codeEl = codeBlock.querySelector('code');
+                        if (codeEl) placeCaretAtStart(codeEl);
+                        handleFormChange();
+                        return;
+                    }
+
+                    // 標題結尾按 Enter -> 換成一般段落
+                    if (/^H[2-4]$/.test(topBlock.tagName) && isCaretAtEndOf(topBlock)) {
+                        e.preventDefault();
+                        const nextP = createEmptyParagraph();
+                        topBlock.after(nextP);
+                        placeCaretAtStart(nextP);
+                        handleFormChange();
+                    }
+                }
+            });
+
+            // 剪貼簿圖片貼上或純文字 Markdown 貼上支援
+            editor.addEventListener('paste', async (e) => {
+                const items = (e.clipboardData || window.clipboardData)?.items;
+                if (items) {
+                    for (const item of items) {
+                        if (item.kind === 'file' && item.type.startsWith('image/')) {
+                            e.preventDefault();
+                            await uploadAndInsertImage(item.getAsFile());
+                            return;
+                        }
+                    }
+                }
+
+                // 若貼上為純文字且無選取程式碼區塊內，貼上純淨文字並自動解析多行段落
+                if (e.target.closest && e.target.closest('.editor-code-block pre code')) return;
+                const htmlData = e.clipboardData?.getData('text/html') || '';
+                const plainText = e.clipboardData?.getData('text/plain') || '';
+                if (!htmlData && plainText && /\n/.test(plainText)) {
+                    e.preventDefault();
+                    const frag = buildFragmentFromMarkdown(plainText);
+                    const sel = window.getSelection();
+                    if (sel && sel.rangeCount) {
+                        const topBlock = getTopLevelBlockAtCaret();
+                        if (topBlock && !(topBlock.textContent || '').trim()) {
+                            const lastChild = frag.lastElementChild;
+                            topBlock.replaceWith(frag);
+                            if (lastChild) placeCaretAtEnd(lastChild);
+                        } else {
+                            document.execCommand('insertText', false, plainText);
+                        }
+                    }
+                    handleFormChange();
+                }
+            });
+        }
+
+        function ensureEditorNotEmpty() {
+            const editor = document.getElementById('doc-editor');
+            if (!editor.firstElementChild) {
+                const p = createEmptyParagraph();
+                editor.appendChild(p);
+                placeCaretAtStart(p);
+            }
+        }
+
+        function createEmptyParagraph() {
+            const p = document.createElement('p');
+            p.innerHTML = '<br>';
+            return p;
+        }
+
+        function getTopLevelBlockAtCaret() {
+            const editor = document.getElementById('doc-editor');
+            const sel = window.getSelection();
+            if (!sel || !sel.rangeCount) return null;
+            let node = sel.anchorNode;
+            while (node && node.parentNode !== editor) {
+                node = node.parentNode;
+            }
+            return (node && node.parentNode === editor) ? node : null;
+        }
+
+        function getCaretBlockElement(selector) {
+            const sel = window.getSelection();
+            if (!sel || !sel.rangeCount) return null;
+            const node = sel.anchorNode;
+            const el = node ? (node.nodeType === Node.TEXT_NODE ? node.parentElement : node) : null;
+            return el ? el.closest(selector) : null;
+        }
+
+        function isCaretAtEndOf(el) {
+            const sel = window.getSelection();
+            if (!sel || !sel.rangeCount || !sel.isCollapsed) return false;
+            const range = sel.getRangeAt(0);
+            const testRange = document.createRange();
+            testRange.selectNodeContents(el);
+            testRange.setStart(range.endContainer, range.endOffset);
+            return testRange.toString().replace(/\u200B/g, '') === '';
+        }
+
+        function placeCaretAtStart(el) {
+            el.focus?.();
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            range.collapse(true);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+
+        function placeCaretAtEnd(el) {
+            el.focus?.();
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            range.collapse(false);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+
+        function insertPlainTextAtCaret(text) {
+            const sel = window.getSelection();
+            if (!sel || !sel.rangeCount) return;
+            const range = sel.getRangeAt(0);
+            range.deleteContents();
+            const textNode = document.createTextNode(text);
+            range.insertNode(textNode);
+            range.setStartAfter(textNode);
+            range.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+
+        // 即時偵測行首與行內 Markdown 語法並直接轉成排版元素
+        function handleLiveShortcuts() {
+            const sel = window.getSelection();
+            if (!sel || !sel.rangeCount || !sel.isCollapsed) return;
+
+            const range = sel.getRangeAt(0);
+            const textNode = range.startContainer;
+            if (!textNode || textNode.nodeType !== Node.TEXT_NODE) return;
+
+            const parentEl = textNode.parentElement;
+            if (parentEl && parentEl.closest('code, pre')) return;
+
+            // 1. 檢查行內即時格式：**粗體**、*斜體*、__底線__、~~刪除線~~、`代碼`
+            const offset = range.startOffset;
+            const before = textNode.textContent.slice(0, offset);
+            const after = textNode.textContent.slice(offset);
+
+            const inlineRules = [
+                { regex: /`([^`\n]+)`$/, tag: 'code', groupIdx: 1, prefixMatchIdx: null },
+                { regex: /\*\*([^*\n]+)\*\*$/, tag: 'strong', groupIdx: 1, prefixMatchIdx: null },
+                { regex: /(^|[^*])\*([^*\n]+)\*$/, tag: 'em', groupIdx: 2, prefixMatchIdx: 1 },
+                { regex: /__([^_\n]+)__$/, tag: 'u', groupIdx: 1, prefixMatchIdx: null },
+                { regex: /~~([^~\n]+)~~$/, tag: 's', groupIdx: 1, prefixMatchIdx: null }
+            ];
+
+            for (const rule of inlineRules) {
+                const m = before.match(rule.regex);
+                if (m) {
+                    const keepPrefixLen = rule.prefixMatchIdx ? m[rule.prefixMatchIdx].length : 0;
+                    const syntaxStart = before.length - m[0].length + keepPrefixLen;
+                    const prefixText = before.slice(0, syntaxStart);
+                    const innerText = m[rule.groupIdx];
+
+                    const parent = textNode.parentNode;
+                    const formattedEl = document.createElement(rule.tag);
+                    formattedEl.textContent = innerText;
+
+                    const trailingNode = document.createTextNode(after || '\u200B');
+
+                    if (prefixText) {
+                        parent.insertBefore(document.createTextNode(prefixText), textNode);
+                    }
+                    parent.insertBefore(formattedEl, textNode);
+                    parent.insertBefore(trailingNode, textNode);
+                    parent.removeChild(textNode);
+
+                    const nextRange = document.createRange();
+                    nextRange.setStart(trailingNode, after ? 0 : 1);
+                    nextRange.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(nextRange);
+                    return;
+                }
+            }
+
+            // 2. 檢查區塊開頭語法 (於一般 <p>、<div> 或 <blockquote>)
+            const editor = document.getElementById('doc-editor');
+            const topBlock = getTopLevelBlockAtCaret();
+            if (!topBlock || !editor.contains(topBlock)) return;
+
+            const blockText = (topBlock.textContent || '').replace(/\u200B/g, '');
+
+            if (topBlock.tagName === 'BLOCKQUOTE') {
+                const callM = blockText.match(/^\[!(NOTE|IMPORTANT|WARNING)\]\s(.*)$/i);
+                if (callM) {
+                    const calloutEl = createCalloutElement(callM[1].toLowerCase(), callM[2] ? `<p>${AdminCore.escapeHtml(callM[2])}</p>` : '<p><br></p>');
+                    topBlock.replaceWith(calloutEl);
+                    const body = calloutEl.querySelector('.callout-body');
+                    if (body) placeCaretAtEnd(body);
+                    return;
+                }
+            }
+
+            if (topBlock.tagName !== 'P' && topBlock.tagName !== 'DIV') return;
+
+            const headingMatch = blockText.match(/^(#{2,4})\s(.*)$/);
+            if (headingMatch) {
+                const tag = `h${headingMatch[1].length}`;
+                const newEl = document.createElement(tag);
+                const rest = headingMatch[2];
+                if (rest) newEl.textContent = rest;
+                else newEl.innerHTML = '<br>';
+                topBlock.replaceWith(newEl);
+                placeCaretAtEnd(newEl);
+                return;
+            }
+
+            const ulMatch = blockText.match(/^[-*]\s(.*)$/);
+            if (ulMatch) {
+                const ul = document.createElement('ul');
+                const li = document.createElement('li');
+                if (ulMatch[1]) li.textContent = ulMatch[1];
+                else li.innerHTML = '<br>';
+                ul.appendChild(li);
+                topBlock.replaceWith(ul);
+                placeCaretAtEnd(li);
+                return;
+            }
+
+            const olMatch = blockText.match(/^1\.\s(.*)$/);
+            if (olMatch) {
+                const ol = document.createElement('ol');
+                const li = document.createElement('li');
+                if (olMatch[1]) li.textContent = olMatch[1];
+                else li.innerHTML = '<br>';
+                ol.appendChild(li);
+                topBlock.replaceWith(ol);
+                placeCaretAtEnd(li);
+                return;
+            }
+
+            const quoteMatch = blockText.match(/^>\s(.*)$/);
+            if (quoteMatch) {
+                const bq = document.createElement('blockquote');
+                if (quoteMatch[1]) bq.textContent = quoteMatch[1];
+                else bq.innerHTML = '<br>';
+                topBlock.replaceWith(bq);
+                placeCaretAtEnd(bq);
+            }
+        }
+
+        // =========================================================
+        // 工具列控制指令
+        // =========================================================
+        function focusEditorIfNeeded() {
+            const editor = document.getElementById('doc-editor');
+            if (!editor.contains(document.activeElement)) {
+                editor.focus();
+            }
+        }
+
+        function setActiveBlockTag(tagName) {
+            focusEditorIfNeeded();
+            const topBlock = getTopLevelBlockAtCaret();
+            if (!topBlock || !/^(P|DIV|H2|H3|H4|BLOCKQUOTE)$/.test(topBlock.tagName)) {
+                document.execCommand('formatBlock', false, `<${tagName}>`);
+                handleFormChange();
+                return;
+            }
+            const nextEl = document.createElement(tagName);
+            nextEl.innerHTML = topBlock.innerHTML || '<br>';
+            topBlock.replaceWith(nextEl);
+            placeCaretAtEnd(nextEl);
+            handleFormChange();
+        }
+
+        function execInlineCmd(cmd) {
+            focusEditorIfNeeded();
+            document.execCommand(cmd, false, null);
+            handleFormChange();
+        }
+
+        function toggleInlineCode() {
+            focusEditorIfNeeded();
+            const sel = window.getSelection();
+            if (!sel || !sel.rangeCount) return;
+            const range = sel.getRangeAt(0);
+            const anchorEl = range.startContainer.nodeType === Node.TEXT_NODE ? range.startContainer.parentElement : range.startContainer;
+            const existingCode = anchorEl ? anchorEl.closest('code') : null;
+
+            if (existingCode && !existingCode.closest('pre')) {
+                const txt = document.createTextNode(existingCode.textContent);
+                existingCode.replaceWith(txt);
+                placeCaretAtEnd(txt);
+            } else if (!range.collapsed) {
+                const code = document.createElement('code');
+                code.textContent = sel.toString();
+                range.deleteContents();
+                range.insertNode(code);
+                const after = document.createTextNode('\u200B');
+                code.after(after);
+                const nextR = document.createRange();
+                nextR.setStart(after, 1);
+                nextR.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(nextR);
+            }
+            handleFormChange();
+        }
+
+        function insertListBlock(ordered) {
+            focusEditorIfNeeded();
+            document.execCommand(ordered ? 'insertOrderedList' : 'insertUnorderedList', false, null);
+            handleFormChange();
+        }
+
+        function insertBlockAfterCurrent(newBlock, focusSelector = null) {
+            const editor = document.getElementById('doc-editor');
+            const topBlock = getTopLevelBlockAtCaret();
+            const spacer = createEmptyParagraph();
+
+            if (topBlock && editor.contains(topBlock)) {
+                const isEmpty = !(topBlock.textContent || '').replace(/\u200B/g, '').trim() && !topBlock.querySelector('img');
+                if (isEmpty && topBlock.tagName === 'P') {
+                    topBlock.replaceWith(newBlock);
+                } else {
+                    topBlock.after(newBlock);
+                }
+            } else {
+                editor.appendChild(newBlock);
+            }
+
+            if (!newBlock.nextElementSibling) {
+                newBlock.after(spacer);
+            }
+
+            if (focusSelector) {
+                const target = newBlock.querySelector(focusSelector);
+                if (target) placeCaretAtStart(target);
+            }
+            handleFormChange();
+        }
+
+        function createCalloutElement(kind = 'note', bodyHtml = '<p>在此輸入補充說明內容...</p>') {
+            const wrap = document.createElement('div');
+            wrap.className = 'editor-callout';
+            wrap.dataset.kind = kind;
+            wrap.contentEditable = 'false';
+
+            wrap.innerHTML = `
+                <div class="callout-head">
+                    <select class="callout-kind-select" onchange="this.closest('.editor-callout').dataset.kind = this.value; handleFormChange();">
+                        <option value="note" ${kind === 'note' ? 'selected' : ''}>補充說明 (NOTE)</option>
+                        <option value="important" ${kind === 'important' ? 'selected' : ''}>重要規範 (IMPORTANT)</option>
+                        <option value="warning" ${kind === 'warning' ? 'selected' : ''}>注意事項 (WARNING)</option>
+                    </select>
+                    <button type="button" class="btn-block-del" onclick="removeEditorBlock(this)">移除區塊</button>
+                </div>
+                <div class="callout-body" contenteditable="true">${bodyHtml}</div>
+            `;
+            wrap.querySelector('.callout-body').addEventListener('input', handleFormChange);
+            return wrap;
+        }
+
+        function insertCalloutBlock(kind = 'note') {
+            focusEditorIfNeeded();
+            const el = createCalloutElement(kind, '<p>在此輸入說明內容...</p>');
+            insertBlockAfterCurrent(el, '.callout-body');
+        }
+
+        function createCodeBlockElement(lang = 'text', codeText = '') {
+            const wrap = document.createElement('div');
+            wrap.className = 'editor-code-block';
+            wrap.contentEditable = 'false';
+
+            wrap.innerHTML = `
+                <div class="code-block-head">
+                    <input type="text" class="code-lang-input" value="${AdminCore.escapeHtml(lang)}" placeholder="語言 (如 sql)" oninput="handleFormChange()">
+                    <button type="button" class="btn-block-del" onclick="removeEditorBlock(this)">移除程式碼</button>
+                </div>
+                <pre><code contenteditable="true" spellcheck="false">${AdminCore.escapeHtml(codeText)}</code></pre>
+            `;
+            wrap.querySelector('code').addEventListener('input', handleFormChange);
+            return wrap;
+        }
+
+        function insertCodeBlock() {
+            focusEditorIfNeeded();
+            const el = createCodeBlockElement('text', '');
+            insertBlockAfterCurrent(el, 'code');
+        }
+
+        function createTableBlockElement(headers = ['欄位一', '欄位二', '欄位三'], rows = [['內容 A', '說明文字', '備註']]) {
+            const wrap = document.createElement('div');
+            wrap.className = 'editor-table-block';
+            wrap.contentEditable = 'false';
+
+            const thHtml = headers.map(h => `<th contenteditable="true">${h}</th>`).join('');
+            const trHtml = rows.map(r => `<tr>${headers.map((_, idx) => `<td contenteditable="true">${r[idx] || ''}</td>`).join('')}</tr>`).join('');
+
+            wrap.innerHTML = `
+                <div class="table-block-head">
+                    <div class="table-block-tools">
+                        <button type="button" class="btn-mini-ctrl" onclick="addTableRow(this)">+ 新增列</button>
+                        <button type="button" class="btn-mini-ctrl" onclick="addTableCol(this)">+ 新增欄</button>
+                        <button type="button" class="btn-mini-ctrl" onclick="removeLastTableRow(this)">- 刪末列</button>
+                        <button type="button" class="btn-mini-ctrl" onclick="removeLastTableCol(this)">- 刪末欄</button>
+                    </div>
+                    <button type="button" class="btn-block-del" onclick="removeEditorBlock(this)">移除表格</button>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr>${thHtml}</tr></thead>
+                        <tbody>${trHtml}</tbody>
+                    </table>
+                </div>
+            `;
+            wrap.querySelector('table').addEventListener('input', handleFormChange);
+            return wrap;
+        }
+
+        function insertTableBlock() {
+            focusEditorIfNeeded();
+            const el = createTableBlockElement();
+            insertBlockAfterCurrent(el, 'th');
+        }
+
+        window.addTableRow = function (btn) {
+            const table = btn.closest('.editor-table-block').querySelector('table');
+            const colCount = table.querySelectorAll('thead th').length;
+            const tr = document.createElement('tr');
+            for (let i = 0; i < colCount; i++) {
+                const td = document.createElement('td');
+                td.contentEditable = 'true';
+                tr.appendChild(td);
+            }
+            table.querySelector('tbody').appendChild(tr);
+            placeCaretAtStart(tr.firstElementChild);
+            handleFormChange();
+        };
+
+        window.addTableCol = function (btn) {
+            const table = btn.closest('.editor-table-block').querySelector('table');
+            const th = document.createElement('th');
+            th.contentEditable = 'true';
+            th.textContent = '新欄位';
+            table.querySelector('thead tr').appendChild(th);
+            table.querySelectorAll('tbody tr').forEach(tr => {
+                const td = document.createElement('td');
+                td.contentEditable = 'true';
+                tr.appendChild(td);
+            });
+            handleFormChange();
+        };
+
+        window.removeLastTableRow = function (btn) {
+            const tbody = btn.closest('.editor-table-block').querySelector('tbody');
+            if (tbody.children.length > 1) {
+                tbody.lastElementChild.remove();
+                handleFormChange();
+            }
+        };
+
+        window.removeLastTableCol = function (btn) {
+            const table = btn.closest('.editor-table-block').querySelector('table');
+            const ths = table.querySelectorAll('thead th');
+            if (ths.length > 1) {
+                ths[ths.length - 1].remove();
+                table.querySelectorAll('tbody tr').forEach(tr => {
+                    if (tr.lastElementChild) tr.lastElementChild.remove();
+                });
+                handleFormChange();
+            }
+        };
+
+        function createFigureElement(src, caption = '') {
+            const fig = document.createElement('figure');
+            fig.className = 'editor-figure';
+            fig.contentEditable = 'false';
+            fig.innerHTML = `
+                <img src="${AdminCore.escapeHtml(src)}" alt="${AdminCore.escapeHtml(caption)}">
+                <div class="figure-foot">
+                    <input type="text" class="figure-caption-inp" value="${AdminCore.escapeHtml(caption)}" placeholder="圖片說明文字（選填）..." oninput="handleFormChange()">
+                    <button type="button" class="btn-block-del" onclick="removeEditorBlock(this)">移除圖片</button>
+                </div>
+            `;
+            return fig;
+        }
+
+        function insertHrBlock() {
+            focusEditorIfNeeded();
+            const hr = document.createElement('hr');
+            insertBlockAfterCurrent(hr, null);
+        }
+
+        window.removeEditorBlock = function (btn) {
+            const block = btn.closest('.editor-callout, .editor-code-block, .editor-table-block, .editor-figure');
+            if (block) {
+                block.remove();
+                ensureEditorNotEmpty();
+                handleFormChange();
+            }
+        };
+
+        function saveCaretSelection() {
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0) {
+                state.savedRange = sel.getRangeAt(0).cloneRange();
+            }
+        }
+
+        function openLinkModal() {
+            saveCaretSelection();
+            const selectedText = state.savedRange ? state.savedRange.toString().trim() : '';
+            AdminModal.show({
+                type: 'prompt',
+                title: '插入超連結',
+                desc: '請輸入連結目標網址（支援 https:// 或 / 開頭的站內路徑）：',
+                placeholder: 'https://...',
+                confirmText: '插入連結',
+                onConfirm: (url) => {
+                    const cleanUrl = (url || '').trim();
+                    if (!cleanUrl || !/^(https?:\/\/|\/)/i.test(cleanUrl)) return;
+                    const editor = document.getElementById('doc-editor');
+                    editor.focus();
+                    if (state.savedRange) {
+                        const sel = window.getSelection();
+                        sel.removeAllRanges();
+                        sel.addRange(state.savedRange);
+                    }
+                    const a = document.createElement('a');
+                    a.href = cleanUrl;
+                    a.textContent = selectedText || cleanUrl;
+                    if (state.savedRange && !state.savedRange.collapsed) {
+                        state.savedRange.deleteContents();
+                    }
+                    const range = window.getSelection().getRangeAt(0);
+                    range.insertNode(a);
+                    const after = document.createTextNode('\u200B');
+                    a.after(after);
+                    placeCaretAtEnd(after);
+                    handleFormChange();
+                }
+            });
+        }
+
+        function triggerDocImageUpload() {
+            saveCaretSelection();
+            document.getElementById('file-doc-img').click();
+        }
+
+        async function handleInlineImageUpload(e) {
+            const file = e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            await uploadAndInsertImage(file);
+        }
+
+        async function uploadAndInsertImage(file) {
+            try {
+                AdminToast.show('插圖上傳中...', 'info');
+                const url = await AdminCore.uploadMedia(file, 'guide');
+                const caption = file.name.replace(/\.[^.]+$/, '');
+                const fig = createFigureElement(url, caption);
+                const editor = document.getElementById('doc-editor');
+                editor.focus();
+                if (state.savedRange && editor.contains(state.savedRange.commonAncestorContainer)) {
+                    const sel = window.getSelection();
+                    sel.removeAllRanges();
+                    sel.addRange(state.savedRange);
+                }
+                insertBlockAfterCurrent(fig, null);
+                AdminToast.show('圖片已上傳並插入正文', 'success');
+            } catch (err) {
+                AdminToast.show('上傳失敗：' + err.message, 'error');
+            }
+        }
+
+        // =========================================================
+        // 雙向引擎 1：Markdown -> 視覺化 DOM
+        // =========================================================
+        function renderMarkdownIntoVisualEditor(rawMd) {
+            const editor = document.getElementById('doc-editor');
+            editor.innerHTML = '';
+            if (!rawMd || !rawMd.trim()) {
+                editor.appendChild(createEmptyParagraph());
+                return;
+            }
+            const frag = buildFragmentFromMarkdown(rawMd);
+            editor.appendChild(frag);
+            ensureEditorNotEmpty();
+        }
+
+        function buildFragmentFromMarkdown(raw) {
+            const frag = document.createDocumentFragment();
+            const lines = String(raw || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+            let i = 0;
+
+            while (i < lines.length) {
+                const trimmed = lines[i].trim();
+                if (!trimmed) { i++; continue; }
+
+                if (trimmed.startsWith('```')) {
+                    const lang = trimmed.slice(3).trim() || 'text';
+                    const codeLines = [];
+                    i++;
+                    while (i < lines.length && !lines[i].trim().startsWith('```')) {
+                        codeLines.push(lines[i]);
+                        i++;
+                    }
+                    i++;
+                    frag.appendChild(createCodeBlockElement(lang, codeLines.join('\n')));
+                    continue;
+                }
+
+                const imgM = trimmed.match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/);
+                if (imgM) {
+                    frag.appendChild(createFigureElement(imgM[2].trim(), imgM[1].trim()));
+                    i++;
+                    continue;
+                }
+
+                const hM = trimmed.match(/^(#{1,4})\s+(.+)$/);
+                if (hM) {
+                    const lvl = Math.min(4, Math.max(2, hM[1].length === 1 ? 2 : hM[1].length));
+                    const hEl = document.createElement(`h${lvl}`);
+                    hEl.innerHTML = parseInlineToEditorHtml(hM[2].trim());
+                    frag.appendChild(hEl);
+                    i++;
+                    continue;
+                }
+
+                if (/^(---|\*\*\*|___)$/.test(trimmed)) {
+                    frag.appendChild(document.createElement('hr'));
+                    i++;
+                    continue;
+                }
+
+                if (trimmed.startsWith('|') && i + 1 < lines.length && /^\|?\s*:?-{2,}/.test(lines[i + 1].trim())) {
+                    const splitRow = s => s.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+                    const headers = splitRow(trimmed).map(h => parseInlineToEditorHtml(h));
+                    i += 2;
+                    const rows = [];
+                    while (i < lines.length && lines[i].trim().startsWith('|')) {
+                        rows.push(splitRow(lines[i].trim()).map(c => parseInlineToEditorHtml(c)));
+                        i++;
+                    }
+                    frag.appendChild(createTableBlockElement(headers, rows));
+                    continue;
+                }
+
+                if (trimmed.startsWith('>')) {
+                    const qLines = [];
+                    while (i < lines.length && lines[i].trim().startsWith('>')) {
+                        qLines.push(lines[i].trim().replace(/^>\s?/, ''));
+                        i++;
+                    }
+                    const callM = qLines[0] ? qLines[0].match(/^\[!(NOTE|IMPORTANT|WARNING)\]\s*(.*)$/i) : null;
+                    if (callM) {
+                        const kind = callM[1].toLowerCase();
+                        const bodyLines = [callM[2], ...qLines.slice(1)].filter(Boolean);
+                        const bodyHtml = bodyLines.map(l => `<p>${parseInlineToEditorHtml(l)}</p>`).join('') || '<p><br></p>';
+                        frag.appendChild(createCalloutElement(kind, bodyHtml));
+                    } else {
+                        const bq = document.createElement('blockquote');
+                        bq.innerHTML = qLines.map(l => parseInlineToEditorHtml(l)).join('<br>');
+                        frag.appendChild(bq);
+                    }
+                    continue;
+                }
+
+                if (/^[-*]\s+/.test(trimmed)) {
+                    const ul = document.createElement('ul');
+                    while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+                        const li = document.createElement('li');
+                        li.innerHTML = parseInlineToEditorHtml(lines[i].trim().replace(/^[-*]\s+/, ''));
+                        ul.appendChild(li);
+                        i++;
+                    }
+                    frag.appendChild(ul);
+                    continue;
+                }
+
+                if (/^\d+\.\s+/.test(trimmed)) {
+                    const ol = document.createElement('ol');
+                    while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+                        const li = document.createElement('li');
+                        li.innerHTML = parseInlineToEditorHtml(lines[i].trim().replace(/^\d+\.\s+/, ''));
+                        ol.appendChild(li);
+                        i++;
+                    }
+                    frag.appendChild(ol);
+                    continue;
+                }
+
+                const pLines = [];
+                while (
+                    i < lines.length &&
+                    lines[i].trim() &&
+                    !lines[i].trim().startsWith('#') &&
+                    !lines[i].trim().startsWith('```') &&
+                    !lines[i].trim().startsWith('>') &&
+                    !lines[i].trim().startsWith('|') &&
+                    !/^[-*]\s+/.test(lines[i].trim()) &&
+                    !/^\d+\.\s+/.test(lines[i].trim()) &&
+                    !/^(---|\*\*\*|___)$/.test(lines[i].trim()) &&
+                    !/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/.test(lines[i].trim())
+                ) {
+                    pLines.push(lines[i].trim());
+                    i++;
+                }
+                if (pLines.length) {
+                    const p = document.createElement('p');
+                    p.innerHTML = pLines.map(l => parseInlineToEditorHtml(l)).join('<br>');
+                    frag.appendChild(p);
+                }
+            }
+            return frag;
+        }
+
+        function parseInlineToEditorHtml(text) {
+            if (!text) return '';
+            const ph = [];
+            const save = html => { ph.push(html); return `@@EPH${ph.length - 1}@@`; };
+            text = text.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g, (_, l, u) => save(`<a href="${AdminCore.escapeHtml(u)}">${AdminCore.escapeHtml(l)}</a>`));
+            text = text.replace(/`([^`]+)`/g, (_, c) => save(`<code>${AdminCore.escapeHtml(c)}</code>`));
+            text = AdminCore.escapeHtml(text);
+            text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            text = text.replace(/(^|[^*])\*(?!\*)(.*?)\*(?!\*)/g, '$1<em>$2</em>');
+            text = text.replace(/__(.*?)__/g, '<u>$1</u>');
+            text = text.replace(/~~(.*?)~~/g, '<s>$1</s>');
+            return text.replace(/@@EPH(\d+)@@/g, (_, idx) => ph[Number(idx)] || '');
+        }
+
+        // =========================================================
+        // 雙向引擎 2：視覺化 DOM -> 標準 Markdown
+        // =========================================================
+        function serializeEditorToMarkdown() {
+            const editor = document.getElementById('doc-editor');
+            const outBlocks = [];
+
+            Array.from(editor.childNodes).forEach(node => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    const t = node.textContent.replace(/\u200B/g, '').trim();
+                    if (t) outBlocks.push(t);
+                    return;
+                }
+                if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+                const tag = node.tagName;
+
+                if (tag === 'H2') {
+                    const t = serializeInline(node).trim();
+                    if (t) outBlocks.push(`## ${t}`);
+                } else if (tag === 'H3') {
+                    const t = serializeInline(node).trim();
+                    if (t) outBlocks.push(`### ${t}`);
+                } else if (tag === 'H4') {
+                    const t = serializeInline(node).trim();
+                    if (t) outBlocks.push(`#### ${t}`);
+                } else if (tag === 'HR') {
+                    outBlocks.push('---');
+                } else if (tag === 'UL') {
+                    const lines = Array.from(node.querySelectorAll(':scope > li'))
+                        .map(li => `- ${serializeInline(li).trim()}`)
+                        .filter(l => l !== '- ');
+                    if (lines.length) outBlocks.push(lines.join('\n'));
+                } else if (tag === 'OL') {
+                    const lines = Array.from(node.querySelectorAll(':scope > li'))
+                        .map((li, i) => `${i + 1}. ${serializeInline(li).trim()}`)
+                        .filter(l => !/^\d+\.\s*$/.test(l));
+                    if (lines.length) outBlocks.push(lines.join('\n'));
+                } else if (tag === 'BLOCKQUOTE') {
+                    const txt = serializeInline(node).trim();
+                    if (txt) {
+                        outBlocks.push(txt.split('\n').map(l => `> ${l}`).join('\n'));
+                    }
+                } else if (node.classList.contains('editor-callout')) {
+                    const kind = (node.dataset.kind || 'note').toUpperCase();
+                    const body = node.querySelector('.callout-body');
+                    const lines = [];
+                    if (body) {
+                        Array.from(body.childNodes).forEach(ch => {
+                            const txt = (ch.nodeType === Node.TEXT_NODE ? ch.textContent : serializeInline(ch)).replace(/\u200B/g, '').trim();
+                            if (txt) lines.push(txt);
+                        });
+                    }
+                    const bodyMd = lines.length ? lines.map(l => `> ${l}`).join('\n') : '> ';
+                    outBlocks.push(`> [!${kind}]\n${bodyMd}`);
+                } else if (node.classList.contains('editor-code-block')) {
+                    const lang = (node.querySelector('.code-lang-input')?.value || '').trim() || 'text';
+                    const code = (node.querySelector('code')?.textContent || '').replace(/\u200B/g, '').replace(/\n+$/, '');
+                    outBlocks.push(`\`\`\`${lang}\n${code}\n\`\`\``);
+                } else if (node.classList.contains('editor-table-block')) {
+                    const table = node.querySelector('table');
+                    if (table) {
+                        const headers = Array.from(table.querySelectorAll('thead th')).map(th => serializeInline(th).replace(/\|/g, '\\|').replace(/\n/g, ' ').trim());
+                        const sep = headers.map(() => '---');
+                        const rows = Array.from(table.querySelectorAll('tbody tr')).map(tr =>
+                            Array.from(tr.querySelectorAll('td')).map(td => serializeInline(td).replace(/\|/g, '\\|').replace(/\n/g, ' ').trim())
+                        );
+                        const mdRows = [
+                            `| ${headers.join(' | ')} |`,
+                            `| ${sep.join(' | ')} |`,
+                            ...rows.map(r => `| ${r.join(' | ')} |`)
+                        ];
+                        outBlocks.push(mdRows.join('\n'));
+                    }
+                } else if (node.classList.contains('editor-figure')) {
+                    const src = node.querySelector('img')?.getAttribute('src') || '';
+                    const cap = (node.querySelector('.figure-caption-inp')?.value || '').trim();
+                    if (src) outBlocks.push(`![${cap}](${src})`);
+                } else {
+                    const t = serializeInline(node).trim();
+                    if (t) outBlocks.push(t);
+                }
+            });
+
+            return outBlocks.join('\n\n');
+        }
+
+        function serializeInline(container) {
+            let res = '';
+            Array.from(container.childNodes).forEach(child => {
+                if (child.nodeType === Node.TEXT_NODE) {
+                    res += child.textContent.replace(/\u200B/g, '');
+                    return;
+                }
+                if (child.nodeType !== Node.ELEMENT_NODE) return;
+
+                const tag = child.tagName;
+                if (tag === 'BR') {
+                    res += '\n';
+                    return;
+                }
+                const inner = serializeInline(child);
+                if (!inner && tag !== 'A') return;
+
+                if (tag === 'STRONG' || tag === 'B') res += `**${inner}**`;
+                else if (tag === 'EM' || tag === 'I') res += `*${inner}*`;
+                else if (tag === 'U') res += `__${inner}__`;
+                else if (tag === 'S' || tag === 'STRIKE' || tag === 'DEL') res += `~~${inner}~~`;
+                else if (tag === 'CODE') res += `\`${inner}\``;
+                else if (tag === 'A') res += `[${inner || child.getAttribute('href')}](${child.getAttribute('href') || ''})`;
+                else if (tag === 'DIV' || tag === 'P') res += (res && !res.endsWith('\n') ? '\n' : '') + inner;
+                else res += inner;
+            });
+            return res.replace(/\n+$/, '');
+        }
+
+        // =========================================================
+        // 儲存與刪除
+        // =========================================================
+        async function saveDoc() {
+            const title = document.getElementById('inp-title').value.trim();
+            const category = document.getElementById('inp-category').value.trim() || '平台總則';
+            const slug = document.getElementById('inp-slug').value.trim().toLowerCase().replace(/^-+|-+$/g, '');
+            const content = getCurrentContentMarkdown().trim();
+            const sortOrder = parseInt(document.getElementById('inp-sort').value, 10) || 0;
+
+            if (!title || !slug || !content) {
+                AdminModal.show({
+                    title: '欄位未填寫完整',
+                    desc: '文獻標題、固定網址代稱 (Slug) 與正文內容皆為必填項目。',
+                    showCancel: false
+                });
+                return;
+            }
+
+            if (!/^[a-z0-9-]+$/.test(slug)) {
+                AdminModal.show({
+                    title: '代稱格式不符',
+                    desc: '固定網址代稱 (Slug) 僅能包含小寫英文字母、數字與連字號（-）。',
+                    showCancel: false
+                });
+                return;
+            }
+
+            const topBtn = document.getElementById('btn-save-doc');
+            const dockBtn = document.getElementById('dock-btn-save');
+            [topBtn, dockBtn].forEach(b => { b.disabled = true; b.querySelector('span').textContent = '儲存中...'; });
+
+            try {
+                const { supabase } = await AdminCore.verifyWriteAccess();
+
+                const payload = {
+                    title,
+                    category,
+                    slug,
+                    sort_order: sortOrder,
+                    summary: document.getElementById('inp-summary').value.trim() || null,
+                    content,
+                    is_published: document.getElementById('inp-published').checked,
+                    updated_at: new Date().toISOString()
+                };
+
+                const oldDraftKey = getCurrentDraftKey();
+                let savedRecord = null;
+
+                if (state.activeId) {
+                    const { data, error } = await supabase
+                        .from('guide_documents')
+                        .update(payload)
+                        .eq('id', state.activeId)
+                        .select()
+                        .single();
+                    if (error) throw error;
+                    savedRecord = data;
+                } else {
+                    const { data, error } = await supabase
+                        .from('guide_documents')
+                        .insert([payload])
+                        .select()
+                        .single();
+                    if (error) throw error;
+                    savedRecord = data;
+                }
+
+                AdminDraft.clear(oldDraftKey);
+                await fetchAllDocs();
+                if (savedRecord) selectDoc(savedRecord.id);
+                AdminToast.show('官方文獻已一鍵儲存並同步', 'success');
+
+            } catch (err) {
+                console.error('儲存文獻失敗:', err);
+                const msg = err.code === '23505' ? '此網址代稱 (Slug) 已被其他文獻使用，請更換代稱。' : err.message;
+                AdminToast.show('儲存失敗：' + msg, 'error');
+            } finally {
+                [topBtn, dockBtn].forEach(b => { b.disabled = false; b.querySelector('span').textContent = '一鍵儲存'; });
+            }
+        }
+
+        function confirmDeleteDoc() {
+            if (!state.activeId) return;
+            const current = state.docs.find(d => d.id === state.activeId);
+
+            AdminModal.show({
+                type: 'danger',
+                title: '刪除官方文獻',
+                desc: `確定要永久刪除文獻「<strong>${AdminCore.escapeHtml(current?.title || '')}</strong>」嗎？此動作無法復原。`,
+                confirmText: '確認刪除',
+                onConfirm: async () => {
+                    try {
+                        const { supabase } = await AdminCore.verifyWriteAccess();
+                        const { error } = await supabase
+                            .from('guide_documents')
+                            .delete()
+                            .eq('id', state.activeId);
+                        if (error) throw error;
+
+                        AdminDraft.clear(getCurrentDraftKey());
+                        state.activeId = null;
+                        AdminToast.show('文獻已刪除', 'success');
+                        await fetchAllDocs();
+
+                        if (state.docs.length > 0) selectDoc(state.docs[0].id);
+                        else startCreateDoc();
+                    } catch (err) {
+                        AdminToast.show('刪除失敗：' + err.message, 'error');
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
