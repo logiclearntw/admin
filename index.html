@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="theme-color" content="#0b76d1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="manifest.json">
     <title>管理儀表板｜樂知學 管理中心</title>
     <link rel="stylesheet" href="css/admin.css">
     <style>
@@ -75,6 +79,7 @@
             stroke: currentColor;
             fill: none;
             stroke-width: 2px;
+            flex-shrink: 0;
         }
 
         .module-nav-body {
@@ -179,9 +184,13 @@
             <div class="hero-content">
                 <span class="hero-pill">即時雲端資料庫管理</span>
                 <h1 class="hero-title" id="welcome-title">歡迎回來，管理員</h1>
-                <p class="hero-desc">透過視覺化編輯工具一鍵修改教材、公告與系統設定，變更將即時同步至所有學員裝置。</p>
+                <p class="hero-desc">透過視覺化編輯工具一鍵修改教材、公告、官方文獻與系統設定，變更將即時同步至所有學員裝置。</p>
             </div>
             <div class="hero-actions">
+                <a href="guide.html" class="btn btn-outline">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                    <span>編輯文獻</span>
+                </a>
                 <a href="announcements.html" class="btn btn-outline">
                     <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                     <span>發布公告</span>
@@ -230,17 +239,17 @@
 
             <div class="stat-card">
                 <div class="stat-card-top">
-                    <span class="stat-label">上架中公告</span>
+                    <span class="stat-label">上架中公告 / 文獻</span>
                     <span class="stat-icon success">
                         <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                     </span>
                 </div>
                 <div class="stat-value" id="stat-annos">--</div>
-                <div class="stat-sub" id="stat-redeems">有效兌換碼：-- 組</div>
+                <div class="stat-sub" id="stat-redeems">文獻：-- 篇 · 兌換碼：-- 組</div>
             </div>
         </section>
 
-        <!-- 五大功能模組通道 -->
+        <!-- 六大功能模組通道 -->
         <section class="modules-grid" aria-label="管理模組">
             <a href="announcements.html" class="module-nav-card">
                 <div class="module-nav-icon">
@@ -249,6 +258,16 @@
                 <div class="module-nav-body">
                     <h3>公告管理中心</h3>
                     <p>新增、排程、置頂與上下架公告，支援 Markdown 即時預覽與橫幅上傳。</p>
+                </div>
+            </a>
+
+            <a href="guide.html" class="module-nav-card">
+                <div class="module-nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                </div>
+                <div class="module-nav-body">
+                    <h3>官方文獻管理</h3>
+                    <p>所見即所得編輯平台規範、服務條款與技術文件，支援表格與提示卡片。</p>
                 </div>
             </a>
 
@@ -329,12 +348,21 @@
     <script>
         document.addEventListener('DOMContentLoaded', initDashboard);
 
-        function getLocalTodayStr() {
-            const now = new Date();
-            const y = now.getFullYear();
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const d = String(now.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
+        function getTaiwanTodayStr() {
+            try {
+                return new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'Asia/Taipei',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                }).format(new Date());
+            } catch (e) {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const d = String(now.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
         }
 
         async function initDashboard() {
@@ -342,7 +370,7 @@
                 const { profile, supabase } = await AdminCore.ready();
                 document.getElementById('welcome-title').textContent = `歡迎回來，${profile.username || '管理員'}`;
 
-                const todayStr = getLocalTodayStr();
+                const todayStr = getTaiwanTodayStr();
 
                 const [
                     usersRes,
@@ -352,6 +380,7 @@
                     cnLessonsCountRes,
                     cnSourcesCountRes,
                     annosCountRes,
+                    docsCountRes,
                     redeemsCountRes,
                     recentAnnosRes,
                     recentEnRes,
@@ -364,6 +393,7 @@
                     supabase.from('chinese_lessons').select('id', { count: 'exact', head: true }),
                     supabase.from('chinese_sources').select('id', { count: 'exact', head: true }),
                     supabase.from('announcements').select('id', { count: 'exact', head: true }).eq('is_published', true),
+                    supabase.from('guide_documents').select('id', { count: 'exact', head: true }).eq('is_published', true).then(r => r, () => ({ count: 0 })),
                     supabase.from('redeem_codes').select('code', { count: 'exact', head: true }).eq('is_active', true),
                     supabase.from('announcements').select('id, title, category, is_published, is_pinned, created_at').order('created_at', { ascending: false }).limit(5),
                     supabase.from('english_lessons').select('id, unit_name, title, is_published, updated_at').order('updated_at', { ascending: false }).limit(4),
@@ -380,7 +410,7 @@
                 document.getElementById('stat-cn-sources').textContent = `共 ${cnSourcesCountRes.count ?? 0} 個教材版本`;
 
                 document.getElementById('stat-annos').textContent = annosCountRes.count ?? 0;
-                document.getElementById('stat-redeems').textContent = `有效兌換碼：${redeemsCountRes.count ?? 0} 組`;
+                document.getElementById('stat-redeems').textContent = `文獻：${docsCountRes.count ?? 0} 篇 · 兌換碼：${redeemsCountRes.count ?? 0} 組`;
 
                 renderRecentAnnos(recentAnnosRes.data || []);
                 renderRecentLessons(recentEnRes.data || [], recentCnRes.data || []);
